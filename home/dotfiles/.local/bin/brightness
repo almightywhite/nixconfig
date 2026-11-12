@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+ACTION="$1"
+STEP=5
+
+FOCUSED_MONITOR=$(smsg -gF 2>/dev/null | awk '/^focusmon / {print $2; exit}')
+[ -z "$FOCUSED_MONITOR" ] && FOCUSED_MONITOR="eDP-1"
+
+BRIGHT_PERC=$(sb "$FOCUSED_MONITOR" "$ACTION" "$STEP" 2>/dev/null)
+
+[ -z "$BRIGHT_PERC" ] && BRIGHT_PERC=$(sb "$FOCUSED_MONITOR" get 2>/dev/null)
+[ -z "$BRIGHT_PERC" ] && BRIGHT_PERC=100
+
+gdbus call --session \
+    --dest org.freedesktop.Notifications \
+    --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.Notify \
+    "brightness-osd" 43 "" "Brightness ($FOCUSED_MONITOR)" "${BRIGHT_PERC}%" '[]' \
+    '{"x-canonical-private-synchronous": <"brightness">, "value": <'"$BRIGHT_PERC"'>, "desktop-entry": <"'"$FOCUSED_MONITOR"'">}' 1000 > /dev/null

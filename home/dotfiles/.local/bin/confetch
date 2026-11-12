@@ -1,0 +1,959 @@
+#!/usr/bin/env sh
+
+# This fetch never lies, so you should always trust it.
+# No need to edit this file unless yuore STUPID and want it to break.
+
+version="version 1.8"
+
+# decides what modules are in the output
+# the order changes depending on this aswell just so yk
+enabled="
+title 
+distro 
+wm
+kernel
+shell 
+init
+packages
+uptime
+terminal
+host
+memory
+cpu
+gpu
+"
+
+# remove a module from $enabled and put it into $disabled to disable it
+disabled="
+"
+
+# these are for the 2 different thinigies colours
+# keep as auto for automatic colouring according to your distro
+keycolour="auto"
+accentcolour="auto"
+
+# gets your distro. Needed before logooption
+. /etc/os-release
+distro=$PRETTY_NAME
+distroShort=$NAME
+
+# this is for changing the logo
+# for a list of logos, use "confetch -h logo"
+# i dont plan on making logos for forks unless i decide otherwise.
+# this includes distros like mint, artix, pop, cachy, zorin, endeavor, etc.
+logooption="$distro"
+
+# past here is where the ugly ugly magic happens. Do NOT go further unless youre me.
+# when writing this, only me and god knew what i was writing. Now only i know.
+
+# bold
+bld=$(printf '\033[1m')
+# reset
+rst=$(printf '\033[0m')
+# foreground
+fg=$(printf '\033[0m\033[1m')
+
+# black
+C30=$(printf '\033[30m')
+# red
+C31=$(printf '\033[31m')
+# green
+C32=$(printf '\033[32m')
+# yellow
+C33=$(printf '\033[33m')
+# blue
+C34=$(printf '\033[34m')
+# purple
+C35=$(printf '\033[35m')
+# cyan
+C36=$(printf '\033[36m')
+# white
+C37=$(printf '\033[37m')
+
+# bright black
+C90=$(printf '\033[90m')
+# bright red
+C91=$(printf '\033[91m')
+# bright green
+C92=$(printf '\033[92m')
+# bright yellow
+C93=$(printf '\033[93m')
+# bright blue
+C94=$(printf '\033[94m')
+# bright purple
+C95=$(printf '\033[95m')
+# bright cyan
+C96=$(printf '\033[96m')
+# bright white
+C97=$(printf '\033[97m')
+
+hostname=$(uname -n)
+lineCount=0
+asciiLineCount=0
+
+kernelType=$(uname -s)
+
+os=$(
+	case "$kernelType" in
+		[Ll]inux)
+			echo "Linux"
+			;;
+		*[Bb][Ss][Dd] | [Dd]ragon[Ff]ly)
+			echo "BSD"
+			;;
+		*)
+			echo "tf are you using?"
+			;;
+	esac
+)
+
+addLine() {
+    lineCount=$((lineCount + 1))
+    eval "line_$lineCount=\$1"
+}
+
+asciiAddLine() {
+	asciiLineCount=$((asciiLineCount + 1))
+	eval "ascii_$asciiLineCount=\$1"
+}
+
+colouroption() {
+    case "$2" in
+        red)    eval "$1=\$C31" ;;
+        blue)   eval "$1=\$C34" ;;
+        green)  eval "$1=\$C32" ;;
+        yellow) eval "$1=\$C33" ;;
+        cyan)   eval "$1=\$C36" ;;
+        purple) eval "$1=\$C35" ;;
+        white)  eval "$1=\$C37" ;;
+        black)  eval "$1=\$C30" ;;
+        foreground) eval "$1=\$foreground" ;;
+        *)
+            echo "whats that colour: '$2'?"
+            exit 1
+            ;;
+    esac
+}
+
+setAutoColour() {
+    [ "$keycolour" = "auto" ] && keycolour=$1
+    [ "$accentcolour" = "auto" ] && accentcolour=$2
+}
+
+randomlogo() {
+	read -r up _ < /proc/uptime
+	num=$(( ${up%%.*} % 27 ))
+
+	case "$num" in
+	    0) logooption="tux" ;;
+	    1) logooption="debian" ;;
+	    2) logooption="void" ;;
+	    3) logooption="arch" ;;
+	    4) logooption="gentoo" ;;
+	    5) logooption="fedora" ;;
+	    6) logooption="nix" ;;
+	    7) logooption="alpine" ;;
+	    8) logooption="dragonfly" ;;
+	    9) logooption="suse" ;;
+	    10) logooption="netbsd" ;;
+	    11) logooption="freebsd" ;;
+	    12) logooption="openbsd" ;;
+	    13) logooption="plan9" ;;
+	    14) logooption="gnu" ;;
+	    15) logooption="guix" ;;
+	    16) logooption="crux" ;;
+	    17) logooption="exherbo" ;;
+	    18) logooption="nerv" ;;
+	    19) logooption="seele" ;;
+	    20) logooption="navi" ;;
+	    21) logooption="aperture" ;;
+	    22) logooption="lambda" ;;
+	    23) logooption="blackmesa" ;;
+	    24) logooption="chimera" ;;
+	    25) logooption="ubuntu" ;;
+	    *) logooption="trash" ;;
+	esac
+}
+
+helpoptions() {
+	case "$1" in
+		logo)
+			echo "  logo options:"
+			echo "    tux, debian, nix, void, arch, fedora, freebsd,"
+			echo "    alpine, slackware, chimera, dragonfly, suse, netbsd,"
+			echo "    openbsd, plan9, gentoo, gnu, guix, crux, exherbo,"
+			echo "    nerv, seele, navi, blackmesa, lambda, aperture,"
+			echo "    and trash (fallback)"
+			;;
+		accent)
+			echo "  accent options:"
+			echo "    white, purple, blue, cyan, green, yellow, red,"
+			echo "    black, and foreground"
+			;;
+		key)
+			echo "  key options:"
+			echo "    white, purple, blue, cyan, green, yellow, red,"
+			echo "    black, and foreground"			;;
+		version)
+			echo "  nothing to help with... what??"
+			echo "    are you stupid?"
+			;;
+		larp)
+			echo "  larp options:"
+			echo "    with logos: everything that --logo has"
+			echo "    ^^ except for the non distros like seele or lamda"
+			echo "    without correct logos: anything lol"
+			;;
+		confused)
+			echo "  i get that youre a lil confused"
+			echo "    but this doesnt have options"
+			;;
+		*)
+			echo "  what? Wtf do you need help with??"
+			;;
+	esac
+}
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--version|-v)
+			echo "$version"
+			exit 0
+			;;
+		--logo|-l)
+			logooption="$2"
+			shift 2
+			;;
+		--key|-k)
+			colouroption keycolour "$2"
+			shift 2
+			;;
+		--accent|-a)
+			colouroption accentcolour "$2"
+			shift 2
+			;;
+		--larp|-L)
+			logooption="$2"
+			distroShort="$2"
+			distro="$2"
+			shift 2
+			;;
+		--confused|-C)
+			randomlogo
+			shift
+			;;
+		--help|-h)
+			cat <<EOF
+			
+  Usage: confetch [options]
+
+    -h, --help FLAG       | helps you out
+    -v, --version         | prints the version
+    -l, --logo NAME       | well wtf do you THINK it does, huh??
+    -a, --accent COLOUR   | changes your accent irl
+    -k, --key COLOUR      | changes your house keys
+    -C, --confused        | confuses you
+    -L. --larp NAME       | sudo W opsec. Larpity larp
+
+EOF
+			helpoptions "$2"
+			echo
+			exit 0
+			;;
+		*)
+			echo "that isnt a command buddy: $1"
+			exit 1
+			;;
+	esac
+done
+
+case "$distro" in 
+	*[Vv]oid*)
+		distroecho="$USER died to the void"
+		setAutoColour "$C32" "$fg"
+		;;
+	*[Aa]rch*)
+		distroecho="too minimal for the average, not minimal enough for the experienced"
+		setAutoColour "$C34" "$C31"
+		;;
+	*[Dd]ebian*)
+		distroecho="packages from the jurassic period lol"
+		setAutoColour "$C31" "$C35"
+		;;
+	*[Gg]entoo*)
+		distroecho="have a lot of freetime, yeah?"
+		setAutoColour "$C35" "$C36"
+		;;
+	*[Cc]himera*)
+		distroecho="alpine, but bloated"
+		setAutoColour "$C35" "$C34"
+		;;
+	*[Ff]edora*)
+		distroecho="test rabbit for RHEL"
+		setAutoColour "$C34" "$C32"
+		;;
+	*[Nn]ix*)
+		distroecho="soystemd land"
+		setAutoColour "$C35" "$C34"
+		;;
+	*[Aa]lpine*)
+		distroecho="im musling it"
+		setAutoColour "$C34" "$C33"
+		;;
+	*[Ss]use*)
+		distroecho="fedora EU edition"
+		setAutoColour "$C32" "$C33"
+		;;
+	*[Ss]lack*)
+		distroecho="okay grandpa"
+		setAutoColour "$C34" "$fg"
+		;;
+	*[Nn]et[Bb][Ss][Dd]*)
+		distroecho="using it just to be niche icel"
+		setAutoColour "$C31" "$fg"
+		;;
+	*[Dd]ragonfly*)
+		distroecho="dont go flying little"
+		setAutoColour "$C31" "$C32"
+		;;
+	*[Ff]ree[Bb][Ss][Dd]*)
+		distroecho="$USER met the devil"
+		setAutoColour "$C31" "$C31"
+		;;
+	*[Oo]pen[Bb][Ss][Dd]*)
+		distroecho="paranoid, are we?"
+		setAutoColour "$C33" "$C34"
+		;;
+	*[Pp]lan9*)
+		distroecho="tru unix.."
+		setAutoColour "$fg" "$C35"
+		;;
+	*[Gg]uix*)
+		distroecho="nix, but better i suppose"
+		setAutoColour "$C33" "$C34"
+		;;
+	*56*)
+		distroecho="what? Wth is this??"
+		setAutoColour "$fg" "$C33"
+		;;
+	*[Cc]rux*)
+		distroecho="funny little penguin.."
+		setAutoColour "$C34" "$C33"
+		;;
+	*[Ee]xherbo*)
+		distroecho="ANYTHING to be niche ig"
+		setAutoColour "$C34" "$C91"
+		;;
+	*)
+		distroecho="ay this isnt supported! Stop using confetch!!"
+		setAutoColour "$C31" "$C31"
+		;;
+esac
+
+for module in $enabled; do
+	case " $disabled " in
+		*" $module "*) continue ;;
+	esac
+
+	case "$module" in
+
+		title)
+			titlekey="sudo apt ddos"
+		  	title="${bld}${accentcolour}$USER${fg}@${bld}${accentcolour}${hostname}${rst}"
+		  	title="   ${rst}${titlekey}${rst} ${title}"
+		  	addLine "$title"
+			;;
+
+		distro)
+			distrokey="${distroecho}"
+			distromod="${distroShort} user BTW"
+			distromod="${bld}${keycolour}${distrokey}${rst} = ${distromod}"
+		  	addLine "$distromod"
+			;;
+
+		wm)
+		 	wm="something niche probably"
+	 		case "$WAYLAND_DISPLAY" in
+	    		"")
+	    			case "$XAUTHORITY" in
+	    			"")
+	    				server="TTY"
+	    				wmkey="no window to manager"
+	    				;;
+	    			*)
+		        		server="X11"
+		        		wmkey="window manager"
+		        		;;
+		        	esac
+    		    		;;
+	    		*)
+		         	server="Wayland"
+		         	wmkey="compositor"
+    		    		;;
+		 	esac
+	 		wm="${bld}${keycolour}${wmkey}${rst} = ${wm} (${server})"
+		  	addLine "$wm"
+			;;
+
+		shell)
+			shell="${SHELL##*/}"
+	 		shellkey="like.. a seashell?"
+		 	shell="${bld}${keycolour}${shellkey}${rst} = ${shell}"
+		 	addLine "$shell"
+			;;
+
+		init)
+			init="$(cat /proc/1/comm)"
+			initkey="personal identity disorder 1"
+			init="${bld}${keycolour}${initkey}${rst} = ${init}"
+			addLine "$init"
+			;;
+
+		kernel)
+			kernel=$(uname -r )
+			kernelkey="highest ranking non-general grade officer"
+			kernel="${bld}${keycolour}${kernelkey}${rst} = ${kernel}"
+		  	addLine "$kernel"
+			;;
+
+		host)
+			host=$(cat /sys/devices/virtual/dmi/id/product_name)
+			hostkey="rock that can think"
+			host="${bld}${keycolour}${hostkey}${rst} = ${host}"
+			addLine "$host"
+			;;
+
+		uptime)
+			case "$os" in
+				Linux)
+					read -r uptime _ < /proc/uptime
+					uptime_seconds=${uptime%%.*}
+					;;
+				BSD)
+					uptime=$(sysctl -n kern.boottime | cut -d',' -f1 | cut -d ' ' -f4)
+					uptime_now=$(date +%s)
+					uptime_seconds=$((uptime_now - uptime))
+					;;
+			esac
+
+			uptime_minutes=$(( $uptime_seconds / 60 ))
+			uptime_hours=$(( $uptime_minutes / 60 ))
+			if [ "$uptime_hours" -ge 10 ]; then
+				uptimekey="ew get off your computer wtf. Youve been on for"
+				uptime="${uptime_hours} hours"
+			elif [ "$uptime_hours" -ge 5 ]; then
+				uptimekey="go touch some grass, ok?"
+				uptime="${uptime_hours} hours"
+			elif [ "$uptime_hours" -ge 2 ]; then 
+				uptimekey="get off soon, alr?"
+				uptime="${uptime_hours} hours"
+			elif [ "$uptime_hours" -ge 1 ]; then
+				uptimekey="keep on using that computer, computer boy."
+				uptime="${uptime_minutes} minutes"
+			elif [ "$uptime_minutes" -ge 30 ]; then
+				uptimekey="wow, not too much, huh? "
+				uptime="${uptime_minutes} minutes"
+			else 
+				uptimekey="computah, slime this guy out. "
+				uptime="${uptime_minutes} minutes"
+			fi
+			uptime="${bld}${keycolour}${uptimekey}${rst} ${uptime}"
+		  	addLine "$uptime"
+			;;
+
+		packages)
+			case "$os" in
+				Linux)
+					packages=$(
+						if command -v apt-get > /dev/null 2>&1; then
+		   					dpkg-query -f '.\n' -W | wc -l
+						elif command -v pacman > /dev/null 2>&1; then
+				   			pacman -Qq | wc -l
+						elif command -v dnf > /dev/null 2>&1; then
+				   			rpm -qa --queryformat '.\n' | wc -l
+						elif command -v zypper > /dev/null 2>&1; then
+		   					rpm -qa --queryformat '.\n' | wc -l
+						elif command -v xbps-query > /dev/null 2>&1; then
+							xbps-query -l | wc -l
+						elif command -v emerge > /dev/null 2>&1; then
+							ls /var/db/pkg/*/* -d | wc -l
+						elif command -v apk > /dev/null 2>&1; then
+							grep 'P:' /lib/apk/db/installed | wc -l
+						elif command -v nix-env > /dev/null 2>&1; then
+							nix-env --query | wc -l
+						else
+				   			echo "no"
+						fi
+						)
+					;;
+				BSD)
+					packages=$(
+						if command -v pkg > /dev/null 2>&1; then
+							pkg info -a | wc -l
+						fi
+						)
+					;;
+			esac
+
+			if [ "$packages" != "no" ]; then
+				packages_low=$(( $packages * 10 / 12 ))
+				packages_high=$(( $packages * 16 / 10 ))
+				packages="prolly like ${packages_low} to ${packages_high}"
+			else
+				packages="stop using a niche distro ya bum"
+			fi
+			packageskey="aliexpress packages"
+			packages="${bld}${keycolour}${packageskey}${rst} = ${packages}"
+		  	addLine "$packages"
+			;;
+
+		terminal)
+			case "$TERM" in
+				*foot*)
+					terminalkey="mghh.. feet :drooling_face: term"
+					terminal="yummy in my tummy"
+				;;
+				*kitty*)
+					terminalkey="kitty? i like them. term"
+					terminal="cat"
+				;;
+				*rxvt-unicode*)
+					terminalkey="the best x11 term btw. term"
+					terminal="urxvt"
+				;;
+				*xterm*)
+					terminalkey="why are you using this..? term"
+					terminal="$TERM"
+				;;
+				*)
+					terminalkey="prolly a bad term"
+					terminal="$TERM"
+				;;
+			esac
+			terminal="${bld}${keycolour}${terminalkey}${rst} = ${terminal}"
+		  	addLine "$terminal"
+			;;
+
+		cpu)
+			case "$os" in
+				Linux)
+	 				cpu=$( awk -F ': ' '/model name*:*/{print $2; exit}' /proc/cpuinfo )
+	 				;;
+	 			BSD)
+	 				case "$kernelType" in
+                				[Ff]ree[Bb][Ss][Dd]* | [Dd]ragon[Ff]ly* | [Nn]et[Bb][Ss][Dd]*)
+	 						cpu=$( sysctl -n hw.model )
+	 						;;
+	 					[Oo]pen[Bb][Ss][Dd])
+	 						;;
+	 				esac
+	 				;;
+	 		esac
+		 	cpukey="cpu"
+	 		cpu="${space}${bld}${keycolour}${cpukey}${rst} = ${cpu}"
+		  	addLine "$cpu"
+			;;
+
+		gpu)
+			case "$os" in
+				Linux)
+					if command -v lspci >/dev/null; then
+   						gpuNumber=$(lspci -k | grep -E "(VGA|3D|DISPLAY)" | awk '{print $1; exit}')
+    
+						gpu=$(lspci -v -s "${gpuNumber}" | awk -F': ' '/Subsystem:/{print $2}')
+						[ -z "$gpu" ] && gpu=$(lspci -mm -s "${gpuNumber}" | awk -F'"' '{print $6}' | cut -d'[' -f1)
+					else
+	    				gpu="you dont have one, you poor bastard"
+					fi
+					;;
+				BSD)
+					gpu=$( pciconf -lv | grep -B 4 -F "VGA" | grep -E "^[[:space:]]+device[[:space:]]*=" | cut -d "'" -f2 )
+					;;
+			esac
+			gpukey="gpu"
+			gpu="${bld}${keycolour}${gpukey}${rst} = ${gpu}"
+		  	addLine "$gpu"
+			;;
+		
+		ram)
+			case "$os" in
+				[Ll]inux)
+    					while read -r key value unit; do
+		       		 		[ "$key" = "MemTotal:" ] && { ramTotal=$value; break; }
+		    			done < /proc/meminfo
+		    			while read -r key value unit; do
+        					[ "$key" = "MemAvailable:" ] && { ramAvail=$value; break; }
+		    			done < /proc/meminfo
+		    			;;
+		    		[Ff]ree[Bb][Ss][Dd])
+		    			ramTotal="$(( $( sysctl -n hw.physmem) / 1000 ))"
+		    			hwPage="$( sysctl -n hw.pagesize)"
+		  	  		ramInac="$(( $( sysctl -n vm.stats.vm.v_inactive_count) * hwPage ))"
+		    			ramCache="$(( $( sysctl -n vm.stats.vm.v_cache_count) * hwPage ))"
+		    			ramFree="$(( $( sysctl -n vm.stats.vm.v_free_count) * hwPage ))"
+		    			ramAvail="$(( (ramInac + ramFree + ramCache) / 1000 ))"
+		    			;;
+		    	esac	
+    			ramTotal_GB_full=$(( ramTotal / 1000000 ))
+	    		ramTotal_clean=$(( ramTotal / 1000000 * 1000000 ))
+
+    			ramUsed=$(( ramTotal_clean - ramAvail ))
+    		
+			    ramUsed_hundreth=$(( ramUsed / 10000 ))
+		   	ramUsed_GB="$(( ramUsed_hundreth / 100 )).$(( ramUsed_hundreth % 100 ))"
+
+			ram=$(
+        			if [ "$ramTotal_GB_full" -ge 63 ]; then
+					echo "${ramUsed_GB}GB/${ramTotal_GB_full}GB?? sharing is caring btw"
+			        elif [ "$ramTotal_GB_full" -ge 31 ]; then
+					echo "${ramUsed_GB}GB/${ramTotal_GB_full}GB, a couple browser tabs worth"
+        			elif [ "$ramTotal_GB_full" -ge 15 ]; then
+					echo "${ramUsed_GB}GB/${ramTotal_GB_full}GB, pretty average tbh"
+        			elif [ "$ramTotal_GB_full" -ge 7 ]; then
+					echo "${ramUsed_GB}GB/${ramTotal_GB_full}GB, you better hope GTA 6 never releases"
+				else
+					echo "only ${ramUsed_GB}GB/${ramTotal_GB_full}GB..? treat yourself, please"
+				fi
+			)
+    			ramkey="ai food"
+    			ram="${bld}${keycolour}${ramkey}${rst} = ${ram}"
+    			addLine "$ram"
+    			;;
+
+	esac
+done
+
+case "$logooption" in 
+	[Tt]ux)
+		asciiAddLine "${bld}      .--.     "
+		asciiAddLine "${bld}     |@${C33}_${fg}@ |    "
+		asciiAddLine "${bld}     |${C33}:_/${fg} |    "
+		asciiAddLine "${bld}    //   \ \   "
+		asciiAddLine "${bld}   (J     l )  "
+		asciiAddLine "${bld}  /'\_   _/'\  "
+		asciiAddLine "${bld}  \___)=(___/  ${rst}"
+		space="               "
+		;;
+	*[Vv]oid*)
+		asciiAddLine "${bld}${C32}     _*###*_    "
+		asciiAddLine "${bld}${C32}            \\   "
+		asciiAddLine "${bld}${C32}   $   ${fg}/\`\ ${C32}  $  "
+		asciiAddLine "${bld}${C32}  |   ${fg}| @ |${C32}   | "
+		asciiAddLine "${bld}${C32}   $   ${fg}\_/${C32}   $  "
+		asciiAddLine "${bld}${C32}    \_          "
+		asciiAddLine "${bld}${C32}      *###*\`    ${rst}"
+		space="                "
+		;;
+	*[Dd]ebian*)
+		asciiAddLine "${bld}${C31}     ______    "
+		asciiAddLine "${bld}${C31}    /  __  \   "
+		asciiAddLine "${bld}${C31}   /  /  \  |  "
+		asciiAddLine "${bld}${C31}  |  |     /   "
+		asciiAddLine "${bld}${C31}   \  '-_-'    "
+		asciiAddLine "${bld}${C31}    \          "
+		asciiAddLine "${bld}${C31}     '-__      ${rst}"
+		space="               "
+		;;
+	*[Aa]rch*)
+		asciiAddLine "${bld}${C34}        /\        "
+		asciiAddLine "${bld}${C34}       /  \       "
+		asciiAddLine "${bld}${C34}      /    \      "
+		asciiAddLine "${bld}${C34}     /  __  \     "
+		asciiAddLine "${bld}${C34}    /  |  |  \    "
+		asciiAddLine "${bld}${C34}   / _/    \_ \   "
+		asciiAddLine "${bld}${C34}  /.'        '.\  ${rst}"
+		space="                  "
+		;;
+	*[Gg]entoo*)
+		asciiAddLine "${bld}${C35}    _-'''-_     "
+		asciiAddLine "${bld}${C35}   /       *    "
+		asciiAddLine "${bld}${C35}  |_    O   \   "
+		asciiAddLine "${bld}${C35}   _->       |> "
+		asciiAddLine "${bld}${C35}  |         /   "
+		asciiAddLine "${bld}${C35}   \_     _*    "
+		asciiAddLine "${bld}${C35}     -...-      ${rst}"
+		space="                "
+		;;
+	*[Cc]himera*)
+		asciiAddLine "${bld}${C34}  P7W5K ${C31}l;       "
+		asciiAddLine "${bld}${C34}  HV*'  ${C31}l;       "
+		asciiAddLine "${bld}${C34}  L' ${C31},;*'´ ¸¸¸¸  "
+		asciiAddLine "${bld}${C35}  ,  ${C31}H:   ;KI**  "
+		asciiAddLine "${bld}${C35}  P, ${C31}';._j*  ,T  "
+		asciiAddLine "${bld}${C35}  K6*, ${C31}¨'¨ ,*0N  "
+		asciiAddLine "${bld}${C35}  L9DCM* ${C31}*NCLEJ  ${rst}"
+		space="                 "
+		;;
+	*[Ff]edora*)
+		asciiAddLine "${bld}${C34}     _*#####*_    "
+		asciiAddLine "${bld}${C34}    /${fg}    __${C34}   \   "
+		asciiAddLine "${bld}${C34}   $ ${fg}   |  |${C34}   $  "
+		asciiAddLine "${bld}${C34}  |  ${fg} __|__|${C34}    |  "
+		asciiAddLine "${bld}${C34}  |  ${fg}|  |${C34}      $  "
+		asciiAddLine "${bld}${C34}  |  ${fg}|__|${C34}    _/   "
+		asciiAddLine "${bld}${C34}  \_________*     ${rst}"
+		space="                  "
+		;;
+	*[Nn]ix*)
+		asciiAddLine "${bld}${C34}    _**___${C36}/\/\     "
+		asciiAddLine "${bld}${C34}   I______${C36}\  /${C34}__   "
+		asciiAddLine "${bld}${C36}    _/ /   \ ${C34}/ /   "
+		asciiAddLine "${bld}${C36}   /  <    ${C34} > _/   "
+		asciiAddLine "${bld}${C36}   /_/ ${C34}\\${C36}___${C34}/${C36}_${C34}/${C36}_    "
+		asciiAddLine "${bld}${C34}     /  \\${C36}___  _I   "
+		asciiAddLine "${bld}${C34}     \/\/ ${C36}  **     ${rst}"
+		space="                   "
+		;;
+	*[Aa]lpine*)
+		asciiAddLine "${bld}${C34}        __            "
+		asciiAddLine "${bld}${C34}       /  \  __       "
+		asciiAddLine "${bld}${C34}      / /\ \/  \      "
+		asciiAddLine "${bld}${C34}     / /  \ \/\ \     "
+		asciiAddLine "${bld}${C34}    / /    \ \ \ \    "
+		asciiAddLine "${bld}${C34}   / /|     \ \ \ \   "
+		asciiAddLine "${bld}${C34}  /_/_|      \_\ \_\  ${rst}"
+		space="                      "
+		;;
+	*[Ss]use*)
+		asciiAddLine "${bld}${C32}  |̈́'**--.__         "
+		asciiAddLine "${bld}${C32}         ,_\`*--.    "
+		asciiAddLine "${bld}${C32}        /__\    \   "
+		asciiAddLine "${bld}${C32}   ____,\_./  ,__\  "
+		asciiAddLine "${bld}${C32}   \*._ \`'-*'\`___,  "
+		asciiAddLine "${bld}${C32}       \`'*--*' _./  "
+		asciiAddLine "${bld}${C32}  --.,,,.----*'     ${rst}"
+		space="                    "
+		;;
+	*[Ss]lack*)
+		asciiAddLine "${bld}${C34}     ,-*##\$##*-,     "
+		asciiAddLine "${bld}${C34}    /  ${fg},'\`\`'*I${C34}  \    "
+		asciiAddLine "${bld}${C34}   $   ${fg}\`~--._${C34}    $   "
+		asciiAddLine "${bld}${C34}  |[         ${fg}\`)${C34}  ]|  "
+		asciiAddLine "${bld}${C34}   $  ${fg},I*.__.*\`${C34}  $   "
+		asciiAddLine "${bld}${C34}    \ ${fg}|--------${C34} /    "
+		asciiAddLine "${bld}${C34}     '-*##\$##*-'     ${rst}"
+		space="                     "
+		;;
+	*[Uu]buntu*)
+		asciiAddLine "${bld}${C31}         ###*_()     "
+		asciiAddLine "${bld}${C31}      /,  ´¨'\\\      "
+		asciiAddLine "${bld}${C31}    ,$/       |$     "
+		asciiAddLine "${bld}${C31}  ()|(               "
+		asciiAddLine "${bld}${C31}    '$\       |$     "
+		asciiAddLine "${bld}${C31}      \'  ¸,.//      "
+		asciiAddLine "${bld}${C31}         ###*¨()     "
+		space="                     "
+		;;
+	*[Ee]xherbo*)
+		asciiAddLine "${bld}${fg}     (\.-~-.o      "
+		asciiAddLine "${bld}${fg}     / ${C34}o   O${fg} \     "
+		asciiAddLine "${bld}${fg}     |${C91}(${fg}+${C91}¨\`¨${fg}*${C91})${fg}|     "
+		asciiAddLine "${bld}${fg}    __\-_:_-/      "
+		asciiAddLine "${bld}${fg}   (_/---=== \)    "
+		asciiAddLine "${bld}${fg}   _/ -'-´¨¨´  )_  "
+		asciiAddLine "${bld}${fg}  | )¨-,_.,-=/´¨/  "
+		asciiAddLine "${bld}${fg}   ´'/_/'---'|__|  "
+		space="                   "
+		;;
+	*[Cc]rux*)
+		asciiAddLine "${bld}${C34}     ,-\"\"-,      "
+		asciiAddLine "${bld}${C34}     |${fg}+ ^${C34} |      "
+		asciiAddLine "${bld}${C34}     |${C33}/_\ ${C34}|_     "
+		asciiAddLine "${bld}${C34}   ,'  ${fg}__${C34}  ,\    "
+		asciiAddLine "${bld}${C34}   | -${fg}|  \ ${C34}//|   "
+		asciiAddLine "${bld}${C33}  /¨|${C34}¨-' ${C33}|${C34}^${C33}|${C34}¨|   "
+		asciiAddLine "${bld}${C33}  \_\\${C34}¸${fg}\__${C33}\/${C34}_/    ${rst}"
+		space="                 "
+		;;
+	*[Gg]uix*)
+		asciiAddLine "${bld}${C33}\`,'-_._          _._-',\`"
+		asciiAddLine "${bld}${C33}  '-__ \_      _/ __-'  "
+		asciiAddLine "${bld}${C33}      \  \    /  /      "
+		asciiAddLine "${bld}${C33}       \  \  /  /       "
+		asciiAddLine "${bld}${C33}        \  \/  /        "
+		asciiAddLine "${bld}${C33}         \ /  /         "
+		asciiAddLine "${bld}${C33}          V__/          ${rst}"
+		space="                        "
+		;;
+	*56*)
+		asciiAddLine "${bold}    /\_/\       "
+		asciiAddLine "${bold}  =/ . . \=     "
+		asciiAddLine "${bold}   \  ^  /      "
+		asciiAddLine "${bold}    |    \   .  "
+		asciiAddLine "${bold}    |     \ /   "
+		asciiAddLine "${bold}    \,|,/ |/    "
+		space="                "
+		;;
+	[Gg]nu)
+		asciiAddLine "${bld}  _-;;==-     -==;;-_ "
+		asciiAddLine "${bld} |\/ _-;*\\\//*;+-.\/|"
+		asciiAddLine "${bld} \\\\\\\\\\^¨''¨V¨''¨^//// "
+		asciiAddLine "${bld}  \\\/     @)  \@) \-  "
+		asciiAddLine "${bld}  / .       ¸_ \|-_\  "
+		asciiAddLine "${bld} /_/;      /*  _,/ ¨- "
+		asciiAddLine "${bld} ¨ | ´,  ´\_-=_=\     "
+		asciiAddLine "${bld}    |  ',  ¨´´´/      "
+		asciiAddLine "${bld}     \   ',   >       "
+		asciiAddLine "${bld}           \#\\\      ${rst}"
+		space="                      "
+		;;
+	[Dd]ragonfly)
+		asciiAddLine "${bld} [ ¨',  o${C31}^${fg}o  ,'¨ ]  "
+		asciiAddLine "${bld}  ´-¸ '.,${C31}#${fg},.' ¸-´   "
+		asciiAddLine "${bld}  ¸___:=${C31}|#|${fg}=:___¸   "
+		asciiAddLine "${bld} (    ¸~${C31}\#/${fg}~¸    )  "
+		asciiAddLine "${bld}  ´'´    ${C31}#${fg}    ´'´   "
+		asciiAddLine "${bld}${C31}         #          "
+		asciiAddLine "${bld}${C31}         |          ${rst}"
+		space="                    "
+		;;
+	*[Ff]ree[Bb][Ss][Dd]*)
+		asciiAddLine "${bld}${C31}  (^-_-*###*-_-^)   "
+		asciiAddLine "${bld}${C31}   \/         \/    "
+		asciiAddLine "${bld}${C31}   $   @   @   $    "
+		asciiAddLine "${bld}${C31}  |   _______   |   "
+		asciiAddLine "${bld}${C31}   $  \ |T| /  $    "
+		asciiAddLine "${bld}${C31}    \_ '-_-' _/     "
+		asciiAddLine "${bld}${C31}     '-*###*-'      ${rst}"
+		space="                    "
+		;;
+	*[Oo]pen[Bb][Ss][Dd]*)
+		asciiAddLine "${bld}${C33}  \,.-|--./      "
+		asciiAddLine "${bld}${C33}  /',   .  \__   "
+		asciiAddLine "${bld}${C33} \  .  ${fg}^  ^${C33} /    "
+		asciiAddLine "${bld}${C33} _| . c ${C31}U${C33} ɔ |    "
+		asciiAddLine "${bld}${C33}  \    .  ,/     "
+		asciiAddLine "${bld}${C33}  / ,  ,_.\      "
+		asciiAddLine "${bld}${C33}  '|/\/ '        ${rst}"
+		space="                 "
+		;;
+	*[Nn]et[Bb][Ss][Dd]*)
+		asciiAddLine "${bld} |_\\${C31}¨¨-__-¨¨--.__,.--,__     "
+		asciiAddLine "${bld}  |_\\${C31}             _-¨-=='¨¨  "  
+		asciiAddLine "${bld}   |_\\${C31}           ´´¨-,___    "
+		asciiAddLine "${bld}    |_\\${C31}      _¨¨--__--''¨¨¨  "
+		asciiAddLine "${bld}     |_\\${C31}--_-¨                "
+		asciiAddLine "${bld}      |_\                    "
+		asciiAddLine "${bld}       |_\                   "
+		asciiAddLine "${bld}        |_\                  ${rst}"
+		space="                             "
+		;;
+	[Pp]lan9)
+		asciiAddLine "${bld} |#\|#\.---.,     "
+		asciiAddLine "${bld}  \#\^¨      1    "
+		asciiAddLine "${bld}   ],    o   o}   "
+		asciiAddLine "${bld}    |      (*)[   "
+		asciiAddLine "${bld}    }       ¨ |   "
+		asciiAddLine "${bld}  ,.[         /   "
+		asciiAddLine "${bld}  <_\____,\_\-\   ${rst}"
+		space="                  "
+		;;
+	 [Ss]eele)
+		asciiAddLine "${bld}  ____________  "
+		asciiAddLine "${bld} -#@#-  | -#@#- "
+		asciiAddLine "${bld}   \    |   /   "
+		asciiAddLine "${bld} -#@#-  | -#@#- "
+		asciiAddLine "${bld}     \  | /     "
+		asciiAddLine "${bld} -#@#-\ |/-#@#- "
+		asciiAddLine "${bld}       \/       "
+		asciiAddLine "${bld}          -#@#- "
+		space="                "
+		;;
+	[Nn]erv)
+		asciiAddLine "${bld}${C31}   ^,  ,_-';,   "
+		asciiAddLine "${bld}${C31}    ´\\¸|  , ,'  "
+		asciiAddLine "${bld}${C30} |\ | L${C31}\\¸  ´;,  "
+		asciiAddLine "${bld}${C30} | \| |_${C31}´\\¸ ´;  "
+		asciiAddLine "${bld}${C30}     |) \ ${C31}´\\¸ } "
+		asciiAddLine "${bld}${C30}     |\  \/ ${C31}´\/ ${rst}"
+		space="                "
+		;;
+	[Nn]avi)
+		asciiAddLine "${bld}${C36}         .         "
+		asciiAddLine "${bld}${C36}   . ${C34}_+##\$##+_ ${C36}.   "
+		asciiAddLine "${bld}${C36}  / ${C34}/^ ${C36}+#\$#+ ${C34}^\ ${C36}\  "
+		asciiAddLine "${bld}${C36} | ${C34}() ${C36}#|${C34}(${C36}@${C34})${C36}|# ${C34}() ${C36}| "
+		asciiAddLine "${bld}${C36}  \ ${C34}\, ${C36}\' '/ ${C34},/ ${C36}/  "
+		asciiAddLine "${bld}${C36} . ' ${C34}¨+${C36}|${C34}#\$#${C36}|${C34}+¨ ${C36}' . "
+		asciiAddLine "${bld}${C36}      ,|   |,      "
+		asciiAddLine "${bld}${C36}                   ${rst}"
+		space="                   "
+		;;
+	[Aa]perture)
+		asciiAddLine "${bld}${C34}      _-----,_       "
+		asciiAddLine "${bld}${C34}   _¨´¨- _   \ ¨_    "
+		asciiAddLine "${bld}${C34}  /    _--¨-,\   \   "
+		asciiAddLine "${bld}${C34} /--¨;/       | / \  "
+		asciiAddLine "${bld}${C34} |  ,/        /´  |  "
+		asciiAddLine "${bld}${C34} \ / |       /;_--/  "
+		asciiAddLine "${bld}${C34}  \   \'-_--¨    /   "
+		asciiAddLine "${bld}${C34}   ¨_ \   ¨ -_¸_¨    "
+		asciiAddLine "${bld}${C34}      ¨^-----¨       ${rst}"
+		space="                     "
+		;;
+	[bB]lack[Mm]esa)
+		asciiAddLine "${bld}    _*###*_    "
+		asciiAddLine "${bld}   /       \   "
+		asciiAddLine "${bld}  $         $  "
+		asciiAddLine "${bld} |[   .---. ]| "
+		asciiAddLine "${bld}  \$___|    \\$  "
+		asciiAddLine "${bld}   \_     _/   "
+		asciiAddLine "${bld}     *###*     ${rst}"
+		space="               "
+		;;
+	[Ll]ambda)
+		orange=$(printf '\033[38;5;208m')
+		asciiAddLine "${bld}${orange}    _*###*_    "
+		asciiAddLine "${bld}${orange}   /  _    \   "
+		asciiAddLine "${bld}${orange}  $    \    $  "
+		asciiAddLine "${bld}${orange} |[   / \   ]| "
+		asciiAddLine "${bld}${orange}  $  /   \_ $  "
+		asciiAddLine "${bld}${orange}   \_     _/   "
+		asciiAddLine "${bld}${orange}     *###*     ${rst}"
+		space="               "
+		;;
+	*)
+		# this is a trash can btw
+		asciiAddLine "${bld}  ___________  "
+		asciiAddLine "${bld}  \X#X#X#X#X/  "
+		asciiAddLine "${bld}  \#X#X#X#X#/  "
+		asciiAddLine "${bld}  \X#X#X#X#X/  "
+		asciiAddLine "${bld}  \#X#X#X#X#/  "
+		asciiAddLine "${bld}  \X#X#X#X#X/  "
+		asciiAddLine "${bld}  |#X#X#X#X#|  ${rst}"
+		space="               "
+		;;
+esac
+
+i=2
+
+printf "%s\n" "$(eval "echo \"\$line_1\"")"
+
+while [ "$i" -le "$lineCount" ] || [ "$((i - 1))" -le "$asciiLineCount" ]; do
+    logo_line=$((i - 1))
+
+    eval "line=\${line_$i}"
+
+    if [ "$logo_line" -le "$asciiLineCount" ]; then
+        eval "logo=\${ascii_$logo_line}"
+    else
+        logo="$space"
+    fi
+
+    printf "%s %s\n" "$logo" "$line"
+    i=$((i + 1))
+done
+
+# Ik its badly made btw
+
+# to do list:
+	# more logos:
+		# derive
+		# bedrock
+		# kiss
+	# make more configurable
+	# make logos be 1 echo instead of current situation
+	# more compatibility for distros
+	# better bsd support
+	# separate config file
+	# separate logo file(s)

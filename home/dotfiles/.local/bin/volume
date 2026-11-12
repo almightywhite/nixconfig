@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+
+case "$1" in
+    raise) wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 0.05+ ;;
+    lower) wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.05- ;;
+    mute)  wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle ;;
+esac
+
+RAW_VOL=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+if echo "$RAW_VOL" | grep -q "MUTED"; then
+    VOLUME=0
+    TEXT="Muted"
+else
+    VOLUME=$(echo "$RAW_VOL" | awk '{print int($2 * 100)}')
+    TEXT="${VOLUME}%"
+fi
+[ -z "$VOLUME" ] && VOLUME=0
+
+FOCUSED_MONITOR=$(wlr-randr | awk '/^[^ ]/ {print $1; exit}')
+[ -z "$FOCUSED_MONITOR" ] && FOCUSED_MONITOR="focused"
+
+gdbus call --session \
+    --dest org.freedesktop.Notifications \
+    --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.Notify \
+    "volume-osd" 42 "" "Volume" "$TEXT" '[]' \
+    '{"x-canonical-private-synchronous": <"volume">, "value": <'"$VOLUME"'>, "desktop-entry": <"'"$FOCUSED_MONITOR"'">}' 1000 > /dev/null
+

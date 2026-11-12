@@ -1,0 +1,89 @@
+@define-color bg #050505;
+@define-color fg #FFFFFF;
+
+* {
+    font-family: "IosevkaTermSlab Nerd Font", monospace;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: @bg;
+    color: @fg;
+    border-radius: 0;
+}
+
+#battery,
+#custom-user,
+#custom-sep-left2,
+#workspaces,
+#clock,
+#custom-separator,
+#cpu,
+#temperature,
+#custom-window,
+#custom-date {
+    padding: 0 8px;
+    color: @fg;
+}
+
+#custom-logo {
+    font-weight: normal;
+    color: @fg;
+    padding: 0 9px;
+}
+
+
+#custom-sep-left1,
+#custom-sep-left2,
+#custom-separator {
+    color: @fg;
+    opacity: 0.3;
+    padding: 0 4px;
+}
+
+#workspaces button {
+    padding: 0 1px;
+    margin: 2px 2px;
+    color: @fg;
+    background: none;
+    border: none;
+    border-radius: 0;
+}
+
+#workspaces button.active {
+    color: @bg;
+    background-color: @fg;
+    border-radius: 0;
+}
+
+#battery {
+    color: @fg;
+    margin-left: -6px;
+}
+
+#clock,
+#cpu,
+#temperature,
+#custom-window,
+#custom-date {
+    color: @fg;
+}
+
+#network,
+#custom-bluetooth,
+#wireplumber {
+    padding: 0 8px;
+    color: @fg;
+}
+
+#custom-bluetooth.off {
+    opacity: 0.45;
+}
+
+#temperature.critical {
+    color: @fg;
+    font-weight: bold;
+}

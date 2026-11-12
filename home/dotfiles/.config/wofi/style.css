@@ -1,0 +1,67 @@
+window {
+    margin: 0px;
+    border: 1px solid #050505;
+    background-color: #050505;
+    font-family: "IosevkaTermSlab Nerd Font", monospace;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#input {
+    margin: 5px;
+    border: 1px solid #050505;
+    color: #FFFFFF;
+    background-color: #050505;
+    font-family: inherit;
+}
+
+#input:focus {
+    border-color: #050505;
+    outline: none;
+    box-shadow: none;
+}
+
+#inner-box {
+    margin: 5px;
+    border: none;
+    background-color: #050505;
+}
+
+#outer-box {
+    margin: 5px;
+    border: none;
+    background-color: #050505;
+}
+
+#scroll {
+    margin: 0px;
+    border: none;
+}
+
+scrollbar {
+    opacity: 0;
+    min-width: 0px;
+    min-height: 0px;
+}
+
+scrollbar slider {
+    background-color: transparent;
+    border: none;
+    min-width: 0px;
+    min-height: 0px;
+}
+
+#text {
+    margin: 5px;
+    border: none;
+    color: #FFFFFF;
+    font-family: inherit;
+}
+
+#entry:selected {
+    background-color: #FFFFFF;
+}
+
+#entry:selected #text {
+    color: #050505;
+}

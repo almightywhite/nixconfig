@@ -1,0 +1,78 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 24,
+  "width": 1050,
+  "spacing": 0,
+  "margin": "1",
+
+  "modules-left": ["ext/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["network", "custom/bluetooth", "wireplumber", "battery"],
+
+  "custom/logo": {
+    "format": "<span font='PP Right Serif Mono Nerd Font Mono' size='200%'>\uf3d0</span>",
+    "tooltip": false
+  },
+
+  "custom/sep-left1": {
+    "format": "|",
+    "tooltip": false
+  },
+
+  "ext/workspaces": {
+    "format": "{name}",
+    "sort-by-id": true,
+    "on-click": "activate",
+    "format-icons": {
+      "active": "",
+      "default": ""
+    }
+  },
+
+  "clock": {
+    "format": "{:%A %H:%M}",
+    "format-alt": "{:%d %B W%V %Y}",
+    "tooltip": false
+  },
+
+  "custom/separator": {
+    "format": "|",
+    "tooltip": false
+  },
+
+  "network": {
+    "format-wifi": "\uf1eb  {essid}",
+    "format-ethernet": "\uf0ac  {ifname}",
+    "format-disconnected": "\uf127  offline",
+    "tooltip-format": "{ifname} via {gwaddr}",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%)",
+    "tooltip-format-ethernet": "{ifname}"
+  },
+
+  "custom/bluetooth": {
+    "exec": "bluetooth-waybar",
+    "return-type": "json",
+    "interval": 5,
+    "format": "{}",
+    "on-click": "foot -e bluetoothctl"
+  },
+
+  "wireplumber": {
+    "format": "\uf028  {volume}%",
+    "format-muted": "\uf6a9  muted",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "scroll-step": 5
+  },
+
+  "battery": {
+    "format": "\uf240  {capacity}%",
+    "format-discharging": "\uf240  {capacity}%",
+    "format-charging": "\uf240  {capacity}%",
+    "interval": 5,
+    "states": {
+      "warning": 20,
+      "critical": 10
+    }
+  },
+}

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Exec=pinta
+MimeType=image/png;
+Name=pinta
+NoDisplay=true
+Type=Application

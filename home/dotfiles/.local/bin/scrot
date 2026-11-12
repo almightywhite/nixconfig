@@ -1,0 +1,24 @@
+#!/usr/bin/env sh
+
+set -eu
+
+screenshot_dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$screenshot_dir"
+filename="$screenshot_dir/Screenshot $(date +%Y-%m-%d_%H-%M-%S).png"
+
+# Let slurp select the region, but capture the whole output with wayshot.
+# wayshot's own geometry mode distorts the desktop on this NVIDIA/wlroots
+# session, while grim fails with "Failed to create image".
+geometry="$(slurp)"
+read -r origin size <<EOF
+$geometry
+EOF
+IFS=',' read -r x y <<< "$origin"
+IFS='x' read -r width height <<< "$size"
+
+full_capture="$(mktemp --suffix=.png)"
+trap 'rm -f "$full_capture"' EXIT
+
+wayshot --silent "$full_capture"
+magick "$full_capture" -crop "${width}x${height}+${x}+${y}" +repage "$filename"
+wl-copy --type image/png < "$filename"
