@@ -21,14 +21,14 @@ let
   portableText = source: {
     force = true;
     text = lib.replaceStrings
-      [ "/home/razz" ]
+      [ "@HOME@" ]
       [ config.home.homeDirectory ]
       (builtins.readFile source);
   };
 in
 {
   home.username = "razz";
-  home.homeDirectory = "/home/razz";
+  home.homeDirectory = "/home/${config.home.username}";
   home.stateVersion = "26.05";
 
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
@@ -107,7 +107,6 @@ in
     ".config/filetypesrc" = managed ./files/.config/filetypesrc;
     ".config/gwenviewrc" = managed ./files/.config/gwenviewrc;
     ".config/pavucontrol.ini" = managed ./files/.config/pavucontrol.ini;
-    ".config/trashrc" = managed ./files/.config/trashrc;
     ".config/vlc/vlc-qt-interface.conf" = portableText ./files/.config/vlc/vlc-qt-interface.conf;
     ".local/share/applications/gwenview.desktop" = managed ./files/.local/share/applications/gwenview.desktop;
     ".local/share/applications/gwenview-2.desktop" = managed ./files/.local/share/applications/gwenview-2.desktop;

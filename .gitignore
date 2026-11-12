@@ -2,4 +2,16 @@ result
 result-*
 *.save
 *.hm-backup
+
+# Local-only configuration, credentials, and generated state.
+.direnv/
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+*.secret
+*.secret.*
+hosts/**/hardware-configuration.local.nix
+home/files/.config/gh/hosts.yml
 secrets/

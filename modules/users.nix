@@ -7,12 +7,6 @@
     extraGroups = [ "networkmanager" "wheel" "docker" ];
   };
 
-  users.users.aga = {
-    isNormalUser = true;
-    description = "aga";
-    extraGroups = [ "networkmanager" ];
-  };
-
   # Preserve the current global Bash prompt.
   programs.bash = {
     interactiveShellInit = ''

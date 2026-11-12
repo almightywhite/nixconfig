@@ -1,5 +1,5 @@
 {
-  description = "Razz's reproducible NixOS desktop configuration";
+  description = "Reproducible NixOS desktop configuration";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
