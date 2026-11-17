@@ -365,6 +365,7 @@ static Client *focustop(Monitor *m);
 static void fullscreennotify(struct wl_listener *listener, void *data);
 static void gpureset(struct wl_listener *listener, void *data);
 static void handlesig(int signo);
+static int reload_config_signal(int signal_number, void *data);
 static void inputdevice(struct wl_listener *listener, void *data);
 static int keybinding(uint32_t mods, xkb_keysym_t sym);
 static void keypress(struct wl_listener *listener, void *data);
@@ -428,6 +429,7 @@ static void xytonode(double x, double y, struct wlr_surface **psurface,
 /* variables */
 static pid_t child_pid = -1;
 static int locked;
+static struct wl_event_source *reload_signal_src;
 static void *exclusive_focus;
 static struct wl_display *dpy;
 static struct wl_event_loop *event_loop;
@@ -832,6 +834,10 @@ checkidleinhibitor(struct wlr_surface *exclude)
 void
 cleanup(void)
 {
+	if (reload_signal_src) {
+		wl_event_source_remove(reload_signal_src);
+		reload_signal_src = NULL;
+	}
 	config_watch_stop(cfg_watch_src);
 	cfg_watch_src = NULL;
 	cleanuplisteners();
@@ -3029,11 +3035,42 @@ on_config_reload(const Config *newcfg, void *ud)
 	Monitor *m;
 	(void)ud;
 	cfg = *newcfg;
+	wlr_scene_rect_set_color(root_bg, cfg.appearance.root_color);
+	wl_list_for_each(m, &mons, link)
+		wlr_scene_rect_set_color(m->fullscreen_bg, cfg.appearance.fullscreen_bg);
 	reapply_client_borders();
 	wl_list_for_each(m, &mons, link)
 		arrange(m);
 	reapply_client_appearance();
 	printstatus();
+}
+
+/* Theme application uses SIGWINCH to request a synchronous config reload.
+ * Running the parse from the Wayland event loop keeps it out of the POSIX
+ * signal handler and makes runtime border/background/keybind changes reliable
+ * even when an atomic config replacement is missed by inotify. */
+static int
+reload_config_signal(int signal_number, void *data)
+{
+	char cfgpath[1024];
+	const char *path = custom_cfg_path;
+	Config fresh = {0};
+	(void)signal_number;
+	(void)data;
+
+	if (!path) {
+		config_get_path(cfgpath, sizeof(cfgpath));
+		path = cfgpath;
+	}
+
+	if (config_load(path, &fresh) == 0) {
+		fprintf(stderr, "swindle config: reloaded '%s' (signal)\n", path);
+		on_config_reload(&fresh, NULL);
+	} else {
+		fprintf(stderr, "swindle config: signal reload failed, keeping old config\n");
+	}
+
+	return 0;
 }
 
 void
@@ -3069,6 +3106,8 @@ setup(void)
 	 * clients from the Unix socket, managing Wayland globals, and so on and so forth */
 	dpy = wl_display_create();
 	event_loop = wl_display_get_event_loop(dpy);
+	reload_signal_src = wl_event_loop_add_signal(event_loop, SIGWINCH,
+	                                             reload_config_signal, NULL);
 	ipc_init();
 	workspaces_init();
 
@@ -4383,4 +4422,3 @@ main(int argc, char *argv[])
 usage:
 	die("Usage: %s [-v] [-d] [-s startup command] [-c config file]", argv[0]);
 }
-

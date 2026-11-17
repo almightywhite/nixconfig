@@ -33,8 +33,16 @@ in
 
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
+  # Render the current theme into writable config paths after Home Manager has
+  # placed the rest of the user's files. The compositor reapplies it at login;
+  # activation deliberately skips live-session reloads.
+  home.activation.themeSystem = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${local.themeSystem}/bin/theme-apply --default --no-reload
+  '';
+
   home.packages = with pkgs; [
     local.btopNvidia
+    local.themeSystem
     cava
     discord
     fastfetch
@@ -61,9 +69,6 @@ in
     ".config/cava/themes/solarized_dark" = managed ./dotfiles/.config/cava/themes/solarized_dark;
     ".config/cava/themes/tricolor" = managed ./dotfiles/.config/cava/themes/tricolor;
 
-    ".config/dunst/dunstrc" = managed ./dotfiles/.config/dunst/dunstrc;
-    ".config/fastfetch/config.jsonc" = managed ./dotfiles/.config/fastfetch/config.jsonc;
-    ".config/foot/foot.ini" = managed ./dotfiles/.config/foot/foot.ini;
     ".config/mimeapps.list" = managed ./dotfiles/.config/mimeapps.list;
 
     ".config/nvim/init.lua" = managed ./dotfiles/.config/nvim/init.lua;
@@ -73,13 +78,8 @@ in
     ".config/nvim/lua/svim/init.lua" = managed ./dotfiles/.config/nvim/lua/svim/init.lua;
     ".config/nvim/lua/svim/plugins.lua" = managed ./dotfiles/.config/nvim/lua/svim/plugins.lua;
 
-    ".config/qt6ct/qt6ct.conf" = managed ./dotfiles/.config/qt6ct/qt6ct.conf;
-    ".config/qt6ct/colors/swindle.conf" = managed ./dotfiles/.config/qt6ct/colors/swindle.conf;
-    ".config/swindle/config.lua" = managed ./dotfiles/.config/swindle/config.lua;
     ".config/waybar/config.jsonc" = managed ./dotfiles/.config/waybar/config.jsonc;
     ".config/waybar/config" = managed ./dotfiles/.config/waybar/config.jsonc;
-    ".config/waybar/style.css" = managed ./dotfiles/.config/waybar/style.css;
-    ".config/wofi/style.css" = managed ./dotfiles/.config/wofi/style.css;
 
     ".local/bin/brightness" = managed ./dotfiles/.local/bin/brightness;
     ".local/bin/confetch" = managed ./dotfiles/.local/bin/confetch;
@@ -92,7 +92,6 @@ in
     # Stable user-level settings discovered outside the original dotfiles
     # directory. Browser profiles, caches, databases, and credentials are
     # intentionally not managed here.
-    ".config/Code/User/settings.json" = managed ./files/.config/Code/User/settings.json;
     ".config/zed/settings.json" = managed ./files/.config/zed/settings.json;
     ".config/zed/themes/darcula-dark.json" = managed ./files/.config/zed/themes/darcula-dark.json;
     ".config/zed/themes/mini-dark.json" = managed ./files/.config/zed/themes/mini-dark.json;

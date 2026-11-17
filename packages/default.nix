@@ -3,16 +3,48 @@
 let
   swindle = pkgs.callPackage ./swindle.nix { };
 
-  dotfiles = pkgs.stdenvNoCC.mkDerivation {
-    pname = "desktop-dotfiles";
+  themeRuntimeInputs = with pkgs; [
+    coreutils
+    dunst
+    findutils
+    gawk
+    gnugrep
+    gnused
+    jq
+    libnotify
+    procps
+    swaybg
+    wofi
+  ];
+
+  themeSystem = pkgs.stdenvNoCC.mkDerivation {
+    pname = "nixconfig-theme-system";
     version = "1";
-    src = ../home/dotfiles;
-    dontBuild = true;
+    dontUnpack = true;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
 
     installPhase = ''
-      mkdir -p "$out/.config" "$out/bin"
-      cp -R .config/. "$out/.config/"
-      cp -R .local/bin/. "$out/bin/"
+      mkdir -p "$out/bin" "$out/share/nixconfig/themes" \
+        "$out/share/nixconfig/templates" "$out/share/nixconfig/assets"
+      cp -R ${../themes}/. "$out/share/nixconfig/themes/"
+      cp -R ${../home/theme-templates}/. "$out/share/nixconfig/templates/"
+      cp -R ${../assets}/. "$out/share/nixconfig/assets/"
+
+      install -Dm755 ${../home/theme-templates/theme-apply} \
+        "$out/bin/theme-apply"
+      install -Dm755 ${../home/theme-templates/theme-switcher} \
+        "$out/bin/theme-switcher"
+      substituteInPlace "$out/bin/theme-apply" \
+        --replace-fail '@THEMES_DIR@' "$out/share/nixconfig/themes" \
+        --replace-fail '@TEMPLATES_DIR@' "$out/share/nixconfig/templates" \
+        --replace-fail '@ASSETS_DIR@' "$out/share/nixconfig/assets"
+      substituteInPlace "$out/bin/theme-switcher" \
+        --replace-fail '@THEMES_DIR@' "$out/share/nixconfig/themes" \
+        --replace-fail '@THEME_APPLY@' "$out/bin/theme-apply"
+      wrapProgram "$out/bin/theme-apply" \
+        --prefix PATH : "${pkgs.lib.makeBinPath themeRuntimeInputs}"
+      wrapProgram "$out/bin/theme-switcher" \
+        --prefix PATH : "${pkgs.lib.makeBinPath themeRuntimeInputs}"
     '';
   };
 
@@ -77,7 +109,7 @@ in
     bluetoothWaybar
     clipboard
     clipboardWatch
-    dotfiles
+    themeSystem
     swindle
     workspaceNext
     workspacePrevious;

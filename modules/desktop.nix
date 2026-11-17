@@ -27,12 +27,4 @@ in
     QT_QPA_PLATFORMTHEME = "qt6ct";
   };
 
-  # Keep the system paths used by the compositor and a few existing app
-  # configs, while the source of every file remains inside this repository.
-  environment.etc = {
-    "dotfiles".source = local.dotfiles;
-    "swindle/config.lua".source = "${local.dotfiles}/.config/swindle/config.lua";
-    "fastfetch/config.jsonc".source = "${local.dotfiles}/.config/fastfetch/config.jsonc";
-    "wallpapers/mountainwp.jpg".source = ../assets/mountainwp.jpg;
-  };
 }

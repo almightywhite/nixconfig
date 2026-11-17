@@ -1,0 +1,225 @@
+#!/bin/sh
+set -eu
+
+THEMES_DIR="@THEMES_DIR@"
+TEMPLATES_DIR="@TEMPLATES_DIR@"
+ASSETS_DIR="@ASSETS_DIR@"
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nixconfig"
+STATE_FILE="$STATE_DIR/theme"
+TMP_DIR="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/nixconfig-theme.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM
+
+die() {
+    printf 'theme-apply: %s\n' "$*" >&2
+    exit 1
+}
+
+theme_value() {
+    key="$1"
+    awk -F= -v wanted="$key" '$1 == wanted { sub(/^[^=]*=/, ""); print; exit }' "$THEME_FILE"
+}
+
+escape_sed_replacement() {
+    printf '%s' "$1" | sed 's/[\\&|]/\\&/g'
+}
+
+valid_color() {
+    printf '%s\n' "$1" | grep -Eq '^#[0-9A-Fa-f]{6}$'
+}
+
+render() {
+    template="$1"
+    target="$2"
+    rendered="$TMP_DIR/$(printf '%s' "$target" | sed 's|/|_|g')"
+
+    sed \
+        -e "s|@CONFIG_DIR@|$CONFIG_DIR|g" \
+        -e "s|@FONT@|$font_escaped|g" \
+        -e "s|@BORDER_WIDTH@|$border_width|g" \
+        -e "s|@BORDER@|$border_color|g" \
+        -e "s|@ZED_THEME_NAME@|$zed_theme_name_escaped|g" \
+        -e "s|@BG@|$background|g" \
+        -e "s|@SURFACE@|$surface|g" \
+        -e "s|@FG@|$foreground|g" \
+        -e "s|@MUTED@|$muted|g" \
+        -e "s|@ACCENT@|$accent|g" \
+        -e "s|@URGENT@|$urgent|g" \
+        -e "s|@SUCCESS@|$success|g" \
+        -e "s|@WARNING@|$warning|g" \
+        -e "s|@RED@|$red|g" \
+        -e "s|@GREEN@|$green|g" \
+        -e "s|@YELLOW@|$yellow|g" \
+        -e "s|@BLUE@|$blue|g" \
+        -e "s|@PURPLE@|$purple|g" \
+        -e "s|@CYAN@|$cyan|g" \
+        -e "s|@BRIGHT_BG@|$bright_background|g" \
+        -e "s|@BRIGHT_FG@|$bright_foreground|g" \
+        -e "s|@BG_NO_HASH@|${background#\#}|g" \
+        -e "s|@SURFACE_NO_HASH@|${surface#\#}|g" \
+        -e "s|@FG_NO_HASH@|${foreground#\#}|g" \
+        -e "s|@MUTED_NO_HASH@|${muted#\#}|g" \
+        -e "s|@RED_NO_HASH@|${red#\#}|g" \
+        -e "s|@GREEN_NO_HASH@|${green#\#}|g" \
+        -e "s|@YELLOW_NO_HASH@|${yellow#\#}|g" \
+        -e "s|@BLUE_NO_HASH@|${blue#\#}|g" \
+        -e "s|@PURPLE_NO_HASH@|${purple#\#}|g" \
+        -e "s|@CYAN_NO_HASH@|${cyan#\#}|g" \
+        -e "s|@BRIGHT_BG_NO_HASH@|${bright_background#\#}|g" \
+        -e "s|@BRIGHT_FG_NO_HASH@|${bright_foreground#\#}|g" \
+        -e "s|@BG_LUA@|0x${background#\#}ff|g" \
+        -e "s|@SURFACE_LUA@|0x${surface#\#}ff|g" \
+        -e "s|@BORDER_LUA@|0x${border_color#\#}ff|g" \
+        -e "s|@ACCENT_LUA@|0x${accent#\#}ff|g" \
+        -e "s|@URGENT_LUA@|0x${urgent#\#}ff|g" \
+        -e "s|@FOCUS_LUA@|0x${border_focus#\#}ff|g" \
+        -e "s|@FOCUS@|$border_focus|g" \
+        "$template" > "$rendered"
+
+    mkdir -p "$(dirname "$target")"
+    chmod 0644 "$rendered"
+    mv -f "$rendered" "$target"
+}
+
+request="--default"
+no_reload=0
+for argument in "$@"; do
+    case "$argument" in
+        --no-reload) no_reload=1 ;;
+        --default|--current) request="--default" ;;
+        --*) die "unknown option '$argument'" ;;
+        *) request="$argument" ;;
+    esac
+done
+if [ "$request" = "--default" ]; then
+    if [ -s "$STATE_FILE" ]; then
+        request="$(sed -n '1p' "$STATE_FILE")"
+    else
+        request="mountain"
+    fi
+fi
+
+case "$request" in
+    *.theme) theme_id="${request%.theme}" ;;
+    *) theme_id="$request" ;;
+esac
+case "$theme_id" in
+    ''|*[!A-Za-z0-9._-]*) die "invalid theme name '$theme_id'" ;;
+esac
+
+THEME_FILE="$THEMES_DIR/$theme_id.theme"
+[ -f "$THEME_FILE" ] || die "theme '$theme_id' does not exist"
+
+name="$(theme_value name)"
+wallpaper="$(theme_value wallpaper)"
+background="$(theme_value background)"
+surface="$(theme_value surface)"
+foreground="$(theme_value foreground)"
+muted="$(theme_value muted)"
+accent="$(theme_value accent)"
+urgent="$(theme_value urgent)"
+success="$(theme_value success)"
+warning="$(theme_value warning)"
+red="$(theme_value red)"
+green="$(theme_value green)"
+yellow="$(theme_value yellow)"
+blue="$(theme_value blue)"
+purple="$(theme_value purple)"
+cyan="$(theme_value cyan)"
+bright_background="$(theme_value bright_background)"
+bright_foreground="$(theme_value bright_foreground)"
+border_width="$(theme_value border_width)"
+border_color="$(theme_value border_color)"
+border_highlight="$(theme_value border_highlight)"
+zed_theme_file="$(theme_value zed_theme_file)"
+font="$(theme_value font)"
+
+[ -n "$name" ] || die "theme '$theme_id' has no name"
+[ -n "$font" ] || die "theme '$theme_id' has no font"
+valid_color "$border_color" || die "invalid border color '$border_color' in '$theme_id'"
+case "$border_width" in
+    ''|*[!0-9]*) die "invalid border width '$border_width' in '$theme_id'" ;;
+esac
+case "$border_highlight" in
+    true) border_focus="$accent" ;;
+    false) border_focus="$border_color" ;;
+    *) die "border_highlight must be true or false in '$theme_id'" ;;
+esac
+case "$zed_theme_file" in
+    ''|*[!A-Za-z0-9._-]*) die "invalid Zed theme filename '$zed_theme_file'" ;;
+esac
+zed_theme_path="$CONFIG_DIR/zed/themes/$zed_theme_file"
+[ -f "$zed_theme_path" ] || die "Zed theme file '$zed_theme_file' does not exist"
+zed_theme_name="$(jq -r '.themes[0].name // .name // empty' "$zed_theme_path")"
+[ -n "$zed_theme_name" ] && [ "$zed_theme_name" != "null" ] \
+    || die "Zed theme file '$zed_theme_file' has no theme name"
+font_escaped="$(escape_sed_replacement "$font")"
+zed_theme_name_escaped="$(escape_sed_replacement "$zed_theme_name")"
+case "$wallpaper" in
+    ''|*[!A-Za-z0-9._-]*) die "invalid wallpaper name in '$theme_id'" ;;
+esac
+wallpaper_path="$ASSETS_DIR/$wallpaper"
+[ -f "$wallpaper_path" ] || die "wallpaper '$wallpaper' does not exist"
+
+for color in "$background" "$surface" "$foreground" "$muted" "$accent" \
+    "$urgent" "$success" "$warning" "$red" "$green" "$yellow" "$blue" \
+    "$purple" "$cyan" "$bright_background" "$bright_foreground"; do
+    valid_color "$color" || die "invalid color '$color' in '$theme_id'"
+done
+
+render "$TEMPLATES_DIR/foot.ini" "$CONFIG_DIR/foot/foot.ini"
+render "$TEMPLATES_DIR/waybar-style.css" "$CONFIG_DIR/waybar/style.css"
+render "$TEMPLATES_DIR/wofi-style.css" "$CONFIG_DIR/wofi/style.css"
+render "$TEMPLATES_DIR/dunstrc" "$CONFIG_DIR/dunst/dunstrc"
+render "$TEMPLATES_DIR/qt6ct.conf" "$CONFIG_DIR/qt6ct/qt6ct.conf"
+render "$TEMPLATES_DIR/qt6ct.conf.scheme" "$CONFIG_DIR/qt6ct/colors/nixconfig.conf"
+render "$TEMPLATES_DIR/fastfetch.jsonc" "$CONFIG_DIR/fastfetch/config.jsonc"
+render "$TEMPLATES_DIR/swindle-config.lua" "$CONFIG_DIR/swindle/config.lua"
+render "$TEMPLATES_DIR/nvim-theme.lua" "$CONFIG_DIR/nvim/lua/svim/theme.lua"
+render "$TEMPLATES_DIR/zed-settings.json" "$CONFIG_DIR/zed/settings.json"
+render "$TEMPLATES_DIR/code-settings.json" "$CONFIG_DIR/Code/User/settings.json"
+render "$TEMPLATES_DIR/cava-theme" "$CONFIG_DIR/cava/themes/nixconfig"
+render "$TEMPLATES_DIR/btop-theme" "$CONFIG_DIR/btop/themes/nixconfig.theme"
+
+mkdir -p "$STATE_DIR"
+printf '%s\n' "$theme_id" > "$TMP_DIR/active-theme"
+mv -f "$TMP_DIR/active-theme" "$STATE_FILE"
+
+if [ "$no_reload" -eq 1 ] || [ -z "${WAYLAND_DISPLAY:-}" ]; then
+    exit 0
+fi
+
+if command -v swaybg >/dev/null 2>&1; then
+    # Nix wraps this process, so its comm name is usually `.swaybg-wrapped`
+    # rather than `swaybg`. Match the command line and kill all old wallpaper
+    # instances before starting exactly one for the selected theme.
+    pkill -f '(^|[ /])[s]waybg( |$)' 2>/dev/null || :
+    swaybg -i "$wallpaper_path" -m fill >/dev/null 2>&1 &
+fi
+# Waybar documents SIGUSR2 as its reload signal. Match both regular and Nix-
+# wrapped processes (`waybar` and `.waybar-wrapped waybar`).
+if pgrep -f '(^|[ /])[w]aybar( |$)' >/dev/null 2>&1; then
+    pkill -USR2 -f '(^|[ /])[w]aybar( |$)' 2>/dev/null || :
+elif command -v waybar >/dev/null 2>&1; then
+    waybar >/dev/null 2>&1 &
+fi
+if command -v dunstctl >/dev/null 2>&1; then
+    if pgrep -f '(^|[ /])[d]unst( |$)' >/dev/null 2>&1; then
+        dunstctl reload >/dev/null 2>&1 || :
+    elif command -v dunst >/dev/null 2>&1; then
+        dunst >/dev/null 2>&1 &
+    fi
+fi
+pkill -USR1 -f '(^|[ /])[c]ava( |$)' 2>/dev/null || :
+
+# Force Swindle to consume the generated config immediately. SIGWINCH is
+# ignored by older Swindle binaries, so this remains safe during a rebuild
+# before the session has started the new compositor binary. The signal is
+# handled in the compositor's Wayland event loop, so it safely reapplies
+# borders, backgrounds, keybinds, and layout without restarting the session.
+pkill -WINCH -x swindle 2>/dev/null || :
+
+if command -v notify-send >/dev/null 2>&1; then
+    notify-send "Theme changed" "$name" >/dev/null 2>&1 || :
+fi

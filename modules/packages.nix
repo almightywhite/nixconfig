@@ -9,7 +9,7 @@ in
     go_1_26
 
     local.swindle
-    local.dotfiles
+    local.themeSystem
     local.workspaceNext
     local.workspacePrevious
     local.clipboard
@@ -40,5 +40,7 @@ in
     jq
     fzf
     less
+    unzip
+    unrar
   ];
 }

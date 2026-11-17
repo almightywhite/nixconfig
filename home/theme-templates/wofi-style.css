@@ -1,22 +1,21 @@
 window {
     margin: 0px;
-    border: 1px solid #050505;
-    background-color: #050505;
-    font-family: "IosevkaTermSlab Nerd Font", monospace;
+    border: @BORDER_WIDTH@px solid @BORDER@;
+    background-color: @BG@;
+    font-family: "@FONT@", monospace;
     font-size: 14px;
     font-weight: 500;
 }
-
 #input {
     margin: 5px;
-    border: 1px solid #050505;
-    color: #FFFFFF;
-    background-color: #050505;
+    border: @BORDER_WIDTH@px solid @BORDER@;
+    color: @FG@;
+    background-color: @SURFACE@;
     font-family: inherit;
 }
 
 #input:focus {
-    border-color: #050505;
+    border-color: @FOCUS@;
     outline: none;
     box-shadow: none;
 }
@@ -24,13 +23,13 @@ window {
 #inner-box {
     margin: 5px;
     border: none;
-    background-color: #050505;
+    background-color: @BG@;
 }
 
 #outer-box {
     margin: 5px;
     border: none;
-    background-color: #050505;
+    background-color: @BG@;
 }
 
 #scroll {
@@ -54,14 +53,14 @@ scrollbar slider {
 #text {
     margin: 5px;
     border: none;
-    color: #FFFFFF;
+    color: @FG@;
     font-family: inherit;
 }
 
 #entry:selected {
-    background-color: #FFFFFF;
+    background-color: @ACCENT@;
 }
 
 #entry:selected #text {
-    color: #050505;
+    color: @BG@;
 }

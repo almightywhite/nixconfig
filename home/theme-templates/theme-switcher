@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+THEMES_DIR="@THEMES_DIR@"
+THEME_APPLY="@THEME_APPLY@"
+
+choices="$(find "$THEMES_DIR" -maxdepth 1 -type f -name '*.theme' -printf '%f\n' \
+    | sed 's/\.theme$//' | sort)"
+[ -n "$choices" ] || exit 0
+
+choice="$(printf '%s\n' "$choices" | wofi --dmenu --prompt 'Theme' --insensitive)"
+[ -n "$choice" ] || exit 0
+
+exec "$THEME_APPLY" "$choice"
