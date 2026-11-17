@@ -16,28 +16,28 @@
     progress_bar_frame_width = 0
     progress_bar_corner_radius = 0
     frame_width = @BORDER_WIDTH@
-    frame_color = "@ACCENT@"
+    frame_color = "@BORDER@"
     corner_radius = 0
     default_timeout = 4
 
 [urgency_low]
     background = "@BG@"
     foreground = "@FG@"
-    frame_color = "@MUTED@"
+    frame_color = "@BORDER@"
     highlight = "@ACCENT@"
     timeout = 3
 
 [urgency_normal]
     background = "@BG@"
     foreground = "@FG@"
-    frame_color = "@ACCENT@"
+    frame_color = "@BORDER@"
     highlight = "@ACCENT@"
     timeout = 4
 
 [urgency_critical]
     background = "@BG@"
     foreground = "@FG@"
-    frame_color = "@URGENT@"
+    frame_color = "@BORDER@"
     highlight = "@URGENT@"
     timeout = 0
 
