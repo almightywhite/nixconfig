@@ -1,12 +1,12 @@
 name=Jungle
 wallpaper=junglewp.jpg
 border_width=5
-border_color=#524032
+border_color=#382b1e
 border_highlight=false
 zed_theme_file=mini-dark.json
 font=IosevkaTermSlab Nerd Font
-background=#524032
-surface=#524032
+background=#382b1e
+surface=#382b1e
 foreground=#ffffff
 muted=#777777
 accent=#ffffff
