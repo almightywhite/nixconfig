@@ -34,7 +34,7 @@ in
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
   home.packages = with pkgs; [
-    local.btopNvidia
+    local.btop
     cava
     discord
     fastfetch

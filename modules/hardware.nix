@@ -1,45 +1,48 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  # NVIDIA RTX 4060 Ti
-  services.xserver.videoDrivers = [ "nvidia" ];
+  options.myHardware.nvidia.enable = lib.mkEnableOption "NVIDIA GPU support";
 
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
+  config = {
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;
+    };
 
-  hardware.nvidia = {
-    modesetting.enable = true;
-    powerManagement.enable = false;
-    open = false;
-    nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-  };
+    services.xserver.videoDrivers = lib.mkIf config.myHardware.nvidia.enable [ "nvidia" ];
 
-  services.pulseaudio.enable = false;
-  security.rtkit.enable = true;
+    hardware.nvidia = lib.mkIf config.myHardware.nvidia.enable {
+      modesetting.enable = true;
+      powerManagement.enable = false;
+      open = false;
+      nvidiaSettings = true;
+      package = config.boot.kernelPackages.nvidiaPackages.stable;
+    };
 
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-    extraConfig.pipewire."92-clock-rates" = {
-      "context.properties" = {
-        "default.clock.rate" = 48000;
-        "default.clock.allowed-rates" = [ 44100 48000 ];
+    services.pulseaudio.enable = false;
+    security.rtkit.enable = true;
+
+    services.pipewire = {
+      enable = true;
+      alsa.enable = true;
+      alsa.support32Bit = true;
+      pulse.enable = true;
+      extraConfig.pipewire."92-clock-rates" = {
+        "context.properties" = {
+          "default.clock.rate" = 48000;
+          "default.clock.allowed-rates" = [ 44100 48000 ];
+        };
       };
     };
-  };
 
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
-  };
+    hardware.bluetooth = {
+      enable = true;
+      powerOnBoot = true;
+    };
 
-  fonts.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono
-    nerd-fonts.iosevka-term-slab
-  ];
+    fonts.packages = with pkgs; [
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.iosevka-term-slab
+    ];
+  };
 }

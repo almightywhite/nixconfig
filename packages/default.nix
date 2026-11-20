@@ -66,14 +66,16 @@ let
     fi
   '';
 
-  btopNvidia = pkgs.writeShellScriptBin "btop" ''
-    export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  btop = pkgs.writeShellScriptBin "btop" ''
+    if [ -d /run/opengl-driver/lib ]; then
+      export LD_LIBRARY_PATH="/run/opengl-driver/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    fi
     exec ${pkgs.btop}/bin/btop "$@"
   '';
 in
 {
   inherit
-    btopNvidia
+    btop
     bluetoothWaybar
     clipboard
     clipboardWatch
