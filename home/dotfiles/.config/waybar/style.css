@@ -1,16 +1,14 @@
-@define-color bg @BG@;
-@define-color surface @SURFACE@;
-@define-color fg @FG@;
-@define-color accent @ACCENT@;
-@define-color muted @MUTED@;
+@define-color bg #050505;
+@define-color fg #FFFFFF;
 
 * {
-    font-family: "@FONT@", monospace;
+    font-family: "IosevkaTermSlab Nerd Font", monospace;
     font-style: normal;
     font-weight: 500;
     font-size: 12px;
     min-height: 0;
 }
+
 window#waybar {
     background-color: @bg;
     color: @fg;
@@ -33,15 +31,16 @@ window#waybar {
 
 #custom-logo {
     font-weight: normal;
-    color: @accent;
+    color: @fg;
     padding: 0 9px;
 }
+
 
 #custom-sep-left1,
 #custom-sep-left2,
 #custom-separator {
-    color: @muted;
-    opacity: 0.75;
+    color: @fg;
+    opacity: 0.3;
     padding: 0 4px;
 }
 
@@ -56,7 +55,7 @@ window#waybar {
 
 #workspaces button.active {
     color: @bg;
-    background-color: @accent;
+    background-color: @fg;
     border-radius: 0;
 }
 
@@ -81,10 +80,10 @@ window#waybar {
 }
 
 #custom-bluetooth.off {
-    color: @muted;
+    opacity: 0.45;
 }
 
 #temperature.critical {
-    color: @urgent;
+    color: @fg;
     font-weight: bold;
 }

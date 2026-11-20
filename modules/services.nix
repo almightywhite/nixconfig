@@ -12,7 +12,7 @@
 
   services.gnome.gnome-keyring.enable = true;
 
-  # Let Dolphin discover, mount, and safely unmount removable drives.
+  # Let Thunar discover, mount, and safely unmount removable drives.
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 

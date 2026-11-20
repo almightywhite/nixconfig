@@ -1,8 +1,0 @@
-background = '@BG@'
-foreground = '@FG@'
-gradient = 1
-gradient_color_1 = '@ACCENT@'
-gradient_color_2 = '@PURPLE@'
-gradient_color_3 = '@CYAN@'
-gradient_color_4 = '@BLUE@'
-gradient_color_5 = '@SUCCESS@'

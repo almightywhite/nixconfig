@@ -1,6 +1,0 @@
-{
-  "theme": "@ZED_THEME_NAME@",
-  "icon_theme": "Material Icon Theme",
-  "buffer_font_family": "@FONT@",
-  "ui_font_family": "@FONT@"
-}

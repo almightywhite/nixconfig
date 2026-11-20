@@ -1,5 +1,5 @@
 [global]
-    font = "@FONT@ Medium 12"
+    font = "IosevkaTermSlab Nerd Font Medium 12"
     markup = full
     format = "<b>%s</b>\n%b"
     width = 360
@@ -15,30 +15,30 @@
     progress_bar_max_width = 328
     progress_bar_frame_width = 0
     progress_bar_corner_radius = 0
-    frame_width = @BORDER_WIDTH@
-    frame_color = "@BORDER@"
+    frame_width = 1
+    frame_color = "#FFFFFF"
     corner_radius = 0
     default_timeout = 4
 
 [urgency_low]
-    background = "@BG@"
-    foreground = "@FG@"
-    frame_color = "@BORDER@"
-    highlight = "@ACCENT@"
+    background = "#050505"
+    foreground = "#FFFFFF"
+    frame_color = "#FFFFFF"
+    highlight = "#FFFFFF"
     timeout = 3
 
 [urgency_normal]
-    background = "@BG@"
-    foreground = "@FG@"
-    frame_color = "@BORDER@"
-    highlight = "@ACCENT@"
+    background = "#050505"
+    foreground = "#FFFFFF"
+    frame_color = "#FFFFFF"
+    highlight = "#FFFFFF"
     timeout = 4
 
 [urgency_critical]
-    background = "@BG@"
-    foreground = "@FG@"
-    frame_color = "@BORDER@"
-    highlight = "@URGENT@"
+    background = "#050505"
+    foreground = "#FFFFFF"
+    frame_color = "#FFFFFF"
+    highlight = "#FFFFFF"
     timeout = 0
 
 [dnd-bypass]

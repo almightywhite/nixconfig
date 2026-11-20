@@ -9,17 +9,17 @@ in
     go_1_26
 
     local.swindle
-    local.themeSystem
+    local.dotfiles
     local.workspaceNext
     local.workspacePrevious
     local.clipboard
     local.clipboardWatch
     local.bluetoothWaybar
 
-    kdePackages.dolphin
-    kdePackages.gwenview
+    thunar
+    imv
     pinta
-    vlc
+    mpv
     foot
     waybar
     dunst

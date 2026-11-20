@@ -1,0 +1,40 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "builtin",
+    "source": "nixos_small",
+    "color": {
+      "1": "#FFFFFF",
+      "2": "#FFFFFF",
+      "3": "#FFFFFF",
+      "4": "#FFFFFF",
+      "5": "#FFFFFF",
+      "6": "#FFFFFF",
+      "7": "#FFFFFF",
+      "8": "#FFFFFF",
+      "9": "#FFFFFF"
+    },
+    "padding": { "top": 1, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": "  ",
+    "key": { "width": 8 },
+    "color": {
+      "keys": "#FFFFFF",
+      "title": "#FFFFFF",
+      "output": "#FFFFFF",
+      "separator": "#FFFFFF"
+    },
+    "brightColor": true,
+    "size": { "binaryPrefix": "jedec" }
+  },
+  "modules": [
+    { "type": "os",       "key": "os",     "keyColor": "#FFFFFF", "format": "{name}" },
+    { "type": "kernel",   "key": "kernel", "keyColor": "#FFFFFF" },
+    { "type": "shell",    "key": "shell",  "keyColor": "#FFFFFF", "format": "{process-name}" },
+    { "type": "uptime",   "key": "uptime", "keyColor": "#FFFFFF" },
+    { "type": "swap",     "key": "swap",   "keyColor": "#FFFFFF" },
+    { "type": "memory",   "key": "ram",    "keyColor": "#FFFFFF", "format": "{used} / {total} ({percentage})" },
+    { "type": "disk",     "key": "ssd",    "keyColor": "#FFFFFF", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})" }
+  ]
+}
