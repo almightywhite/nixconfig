@@ -44,6 +44,7 @@ in
     spotify
     ventoy-full
     zed-editor
+    varia
   ];
 
   # The application-specific files stay in their native formats, but every
