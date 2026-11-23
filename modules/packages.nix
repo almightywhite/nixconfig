@@ -42,5 +42,6 @@ in
     less
     unzip
     unrar
+    chromium
   ];
 }

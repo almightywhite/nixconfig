@@ -4,7 +4,6 @@
   services.cloudflare-warp.enable = true;
   services.printing.enable = true;
 
-  programs.firefox.enable = true;
   programs.steam.enable = true;
 
   services.flatpak.enable = true;
