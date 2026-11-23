@@ -80,7 +80,6 @@ in
     ".config/waybar/config" = managed ./dotfiles/.config/waybar/config.jsonc;
     ".config/waybar/style.css" = managed ./dotfiles/.config/waybar/style.css;
     ".config/wofi/style.css" = managed ./dotfiles/.config/wofi/style.css;
-    ".config/wofi/config" = managed ./dotfiles/.config/wofi/config;
 
     ".local/bin/brightness" = managed ./dotfiles/.local/bin/brightness;
     ".local/bin/confetch" = managed ./dotfiles/.local/bin/confetch;

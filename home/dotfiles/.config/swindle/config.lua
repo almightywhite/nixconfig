@@ -70,7 +70,7 @@ autostart = {
 keybinds = {
     { mods = {"logo"},          key = "t",     action = "spawn",  args = {"foot"} },
     { mods = {"logo"},          key = "q",     action = "killclient" },
-    { mods = {"logo"},          key = "a",     action = "spawn",  args = {"wofi", "--show", "drun"} },
+    { mods = {"logo"},          key = "a",     action = "spawn",  args = {"wofi", "--show", "drun", "-i"} },
     { mods = {"logo"},          key = "w",     action = "killclient" },
     { mods = {"logo"},          key = "v",     action = "spawn",  args = {"clipboard"} },
     { mods = {"logo"},          key = "f",     action = "togglefullscreen" },
