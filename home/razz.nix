@@ -47,6 +47,18 @@ in
     varia
   ];
 
+  # Swindle is a minimal Wayland session, so start a polkit agent explicitly
+  # for authorization prompts from UDisks and other desktop services.
+  systemd.user.services.polkit-gnome-authentication-agent-1 = {
+    Unit.Description = "Polkit authentication agent";
+    Service = {
+      Type = "simple";
+      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+      Restart = "on-failure";
+      RestartSec = 1;
+    };
+  };
+
   # The application-specific files stay in their native formats, but every
   # one is declared and linked by this Nix module.
   home.file = {
