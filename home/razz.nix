@@ -63,7 +63,6 @@ in
   # one is declared and linked by this Nix module.
   home.file = {
     ".config/btop/btop.conf" = managed ./dotfiles/.config/btop/btop.conf;
-    ".config/btop/themes/pastel.theme" = managed ./dotfiles/.config/btop/themes/razz.theme;
 
     ".config/cava/config" = managed ./dotfiles/.config/cava/config;
     ".config/cava/shaders/bar_spectrum.frag" = managed ./dotfiles/.config/cava/shaders/bar_spectrum.frag;
