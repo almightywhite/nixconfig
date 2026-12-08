@@ -27,7 +27,7 @@ let
   };
 in
 {
-  home.username = "razz";
+  home.username = "alex";
   home.homeDirectory = "/home/${config.home.username}";
   home.stateVersion = "26.05";
 
