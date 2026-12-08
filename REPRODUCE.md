@@ -7,8 +7,8 @@ The configuration is pinned by `flake.lock` to NixOS **26.11 “Zokor”** and
 Home Manager `release-26.11`. The repository currently targets:
 
 - host name: `nixos`
-- user name: `razz`
-- home directory: `/home/razz`
+- user name: `alex`
+- home directory: `/home/alex`
 - NVIDIA GPU support enabled, currently for an RTX 4060 Ti
 - systemd-boot, GDM, and the Swindle Wayland session
 - NetworkManager, PipeWire, Bluetooth, Docker, Steam, printing, Flatpak, and Cloudflare WARP
@@ -30,7 +30,7 @@ You need:
 1. A second computer or phone for downloading the installer if necessary.
 2. A USB drive of at least 4 GiB.
 3. A wired or Wi-Fi network connection during installation.
-4. The repository URL: <https://github.com/razzmanpoo/nixconfig>
+4. The repository URL: <https://github.com/almightywhite/nixconfig>
 
 If the latest configuration changes are still only in your local working tree,
 commit and push them first, or copy the working tree to the new machine. A
@@ -132,7 +132,7 @@ Clone the public repository into the target filesystem:
 
 ```sh
 mkdir -p /mnt/etc
-git clone https://github.com/razzmanpoo/nixconfig.git /mnt/etc/nixconfig
+git clone https://github.com/almightywhite/nixconfig.git /mnt/etc/nixconfig
 cd /mnt/etc/nixconfig
 ```
 
@@ -140,7 +140,7 @@ If `git` is not present in the installer environment, run the clone through a
 temporary Nix shell:
 
 ```sh
-nix-shell -p git --run 'git clone https://github.com/razzmanpoo/nixconfig.git /mnt/etc/nixconfig'
+nix-shell -p git --run 'git clone https://github.com/almightywhite/nixconfig.git /mnt/etc/nixconfig'
 cd /mnt/etc/nixconfig
 ```
 
@@ -181,8 +181,13 @@ system.stateVersion = "26.05";
 
 If this machine does not have an NVIDIA GPU, change
 `myHardware.nvidia.enable` to `false`. If the username or home directory is
-different, update both `flake.nix` and `home/razz.nix` consistently; this
-guide assumes the existing `razz` account.
+different, update both `flake.nix` and `home/alex.nix` consistently; this
+guide assumes the existing `alex` account.
+
+On an already-installed system, this changes the configured account to
+`alex` and its home directory to `/home/alex`. NixOS does not automatically
+move data from `/home/razz` or transfer the old account password. Migrate any
+needed files and set a password for `alex` before removing the old account.
 
 ## 7. Build and install the system
 
@@ -195,17 +200,17 @@ nixos-install --root /mnt --flake '/mnt/etc/nixconfig#nixos'
 The installer asks for the root password. Use a strong password and keep it
 available for recovery. The flake does not contain any password.
 
-Set the `razz` password before rebooting:
+Set the `alex` password before rebooting:
 
 ```sh
-nixos-enter --root /mnt -c 'passwd razz'
+nixos-enter --root /mnt -c 'passwd alex'
 ```
 
 The repository was cloned by root, so make it editable by the new user after
 the first boot. This can be done now or in the next section:
 
 ```sh
-nixos-enter --root /mnt -c 'chown -R razz:users /etc/nixconfig'
+nixos-enter --root /mnt -c 'chown -R alex:users /etc/nixconfig'
 ```
 
 Finish the installation:
@@ -222,14 +227,14 @@ entry if the firmware does not select it automatically.
 
 ## 8. First login and activation check
 
-At GDM, log in as `razz`. The configured default session is **Swindle**. If
+At GDM, log in as `alex`. The configured default session is **Swindle**. If
 GDM offers multiple sessions, select Swindle from the session menu before
 logging in.
 
 Open a terminal and run:
 
 ```sh
-sudo chown -R razz:users /etc/nixconfig
+sudo chown -R alex:users /etc/nixconfig
 cd /etc/nixconfig
 nix flake check .
 sudo nixos-rebuild dry-build --flake .#nixos
@@ -363,5 +368,5 @@ You can also select an older generation from the systemd-boot menu at startup.
 NixOS 26.11 updates Ventoy to `1.1.18`, which Nixpkgs marks insecure because
 the package contains upstream binary components. This configuration uses
 `ventoy-full`, so `modules/nix.nix` explicitly permits exactly
-`ventoy-1.1.18`. If Ventoy is removed from `home/razz.nix`, remove that
+`ventoy-1.1.18`. If Ventoy is removed from `home/alex.nix`, remove that
 permission too.

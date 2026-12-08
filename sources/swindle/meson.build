@@ -139,5 +139,3 @@ executable(
   dependencies: [wayland_client],
   install: true,
 )
-
-install_subdir('example', install_dir: get_option('sysconfdir') / 'swindle', strip_directory: true)

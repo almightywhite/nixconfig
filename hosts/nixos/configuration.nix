@@ -16,7 +16,7 @@
   networking.hostName = "nixos";
 
   # Mount the games SSD at the path Steam already uses for its library.
-  fileSystems."/run/media/razz/games" = {
+  fileSystems."/run/media/alex/games" = {
     device = "/dev/disk/by-uuid/8f7564fa-cde1-4901-9826-f5c7e06a10c9";
     fsType = "ext4";
     options = [ "nofail" ];

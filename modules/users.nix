@@ -1,9 +1,9 @@
 { ... }:
 
 {
-  users.users.razz = {
+  users.users.alex = {
     isNormalUser = true;
-    description = "alex";
+    description = "Alex";
     extraGroups = [ "networkmanager" "wheel" "docker" ];
   };
 

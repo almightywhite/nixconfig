@@ -21,7 +21,7 @@
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.backupFileExtension = "hm-backup";
-            home-manager.users.razz = import ./home/razz.nix;
+            home-manager.users.alex = import ./home/alex.nix;
           }
         ];
       };
