@@ -28,6 +28,10 @@ Review `hosts/nixos/configuration.nix` for the NVIDIA setting and games-drive
 UUID. This configuration uses the `alex` account. On an existing installation,
 it does not move files from `/home/razz` or transfer that account's password.
 
+The games SSD mounts at `/mnt/games`. After rebuilding, open Steam's Storage
+settings and add `/mnt/games/SteamLibrary` as a library folder if Steam still
+shows the previous `/run/media/alex/games/SteamLibrary` location.
+
 Build and activate the system:
 
 ```sh

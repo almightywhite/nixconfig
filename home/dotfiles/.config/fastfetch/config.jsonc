@@ -35,6 +35,6 @@
     { "type": "uptime",   "key": "uptime", "keyColor": "#FFFFFF" },
     { "type": "memory",   "key": "ram",    "keyColor": "#FFFFFF", "format": "{used} / {total} ({percentage})" },
     { "type": "disk",     "key": "ssd1",   "keyColor": "#FFFFFF", "folders": "/", "format": "{size-used} / {size-total} ({size-percentage})" },
-    { "type": "disk",     "key": "ssd2",   "keyColor": "#FFFFFF", "folders": "/run/media/alex/games", "format": "{size-used} / {size-total} ({size-percentage})" }
+    { "type": "disk",     "key": "ssd2",   "keyColor": "#FFFFFF", "folders": "/mnt/games", "format": "{size-used} / {size-total} ({size-percentage})" }
   ]
 }

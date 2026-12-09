@@ -15,12 +15,17 @@
 
   networking.hostName = "nixos";
 
-  # Mount the games SSD at the path Steam already uses for its library.
-  fileSystems."/run/media/alex/games" = {
+  # Mount the games SSD at a stable system mount point for Steam.
+  fileSystems."/mnt/games" = {
     device = "/dev/disk/by-uuid/8f7564fa-cde1-4901-9826-f5c7e06a10c9";
     fsType = "ext4";
     options = [ "nofail" ];
   };
+
+  systemd.tmpfiles.rules = [
+    "d /mnt 0755 root root -"
+    "d /mnt/games 0755 root root -"
+  ];
 
   # This host has an NVIDIA RTX 4060 Ti. Leave this false or remove it on
   # hosts without NVIDIA hardware.
