@@ -44,19 +44,35 @@ let
 
   wallpaper = pkgs.writeShellScriptBin "wallpaper" ''
     set -eu
+    wallpaper_dir="/etc/nixconfig/assets/wallpapers"
     config_file="$HOME/.config/swindle/wallpaper"
     mode="''${1:-select}"
+
+    available="$(${pkgs.findutils}/bin/find "$wallpaper_dir" -maxdepth 1 -type f \
+      \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' \
+      | ${pkgs.coreutils}/bin/sort)"
+    [ -n "$available" ] || exit 0
+
     if [ "$mode" = "current" ]; then
-      selection="$(${pkgs.coreutils}/bin/cat "$config_file" 2>/dev/null || printf '%s' "Mountain")"
+      selection="$(${pkgs.coreutils}/bin/cat "$config_file" 2>/dev/null || true)"
+      case "$selection" in
+        "Mountain") selection="mountain.jpg" ;;
+        "White Reeds") selection="white_reeds.jpg" ;;
+      esac
+      if ! printf '%s\n' "$available" | ${pkgs.gnugrep}/bin/grep -Fxq -- "$selection"; then
+        if printf '%s\n' "$available" | ${pkgs.gnugrep}/bin/grep -Fxq -- "mountain.jpg"; then
+          selection="mountain.jpg"
+        else
+          selection="$(printf '%s\n' "$available" | ${pkgs.coreutils}/bin/head -n 1)"
+        fi
+      fi
     else
-      selection="$(printf '%s\n' "Mountain" "White Reeds" | ${pkgs.wofi}/bin/wofi --dmenu --prompt "Wallpaper")"
+      selection="$(printf '%s\n' "$available" | ${pkgs.wofi}/bin/wofi --dmenu --prompt "Wallpaper")"
+      [ -n "$selection" ] || exit 0
     fi
 
-    case "$selection" in
-      "Mountain") image="/etc/wallpapers/mountain.jpg" ;;
-      "White Reeds") image="/etc/wallpapers/white_reeds.jpg" ;;
-      *) selection="Mountain"; image="/etc/wallpapers/mountain.jpg" ;;
-    esac
+    image="$wallpaper_dir/$selection"
+    [ -f "$image" ] || exit 0
 
     if [ "$mode" != "current" ]; then
       ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$config_file")"

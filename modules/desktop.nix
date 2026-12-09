@@ -33,7 +33,5 @@ in
     "dotfiles".source = local.dotfiles;
     "swindle/config.lua".source = "${local.dotfiles}/.config/swindle/config.lua";
     "fastfetch/config.jsonc".source = "${local.dotfiles}/.config/fastfetch/config.jsonc";
-    "wallpapers/mountain.jpg".source = ../assets/mountain.jpg;
-    "wallpapers/white_reeds.jpg".source = ../assets/white_reeds.jpg;
   };
 }

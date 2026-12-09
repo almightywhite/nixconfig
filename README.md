@@ -45,5 +45,6 @@ and rebuild once before running the command above.
 The flake lock file pins NixOS and Home Manager inputs. Update it only when
 intentionally changing dependency versions.
 
-Press **Super+Shift+W** in Swindle to choose between the Mountain and White
-Reeds wallpapers.
+Drop `.jpg`, `.jpeg`, or `.png` images into `assets/wallpapers`; the wallpaper
+picker reads that folder directly. Press **Super+Shift+W** in Swindle to choose
+one. New files appear on the next picker open without a rebuild.
