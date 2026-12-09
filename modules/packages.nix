@@ -10,6 +10,7 @@ in
 
     local.swindle
     local.dotfiles
+    local.wallpaper
     local.workspaceNext
     local.workspacePrevious
     local.clipboard

@@ -42,6 +42,31 @@ let
     ${swindle}/bin/smsg -s -t "$(( (tag + count - 1) % count ))"
   '';
 
+  wallpaper = pkgs.writeShellScriptBin "wallpaper" ''
+    set -eu
+    config_file="$HOME/.config/swindle/wallpaper"
+    mode="''${1:-select}"
+    if [ "$mode" = "current" ]; then
+      selection="$(${pkgs.coreutils}/bin/cat "$config_file" 2>/dev/null || printf '%s' "Mountain")"
+    else
+      selection="$(printf '%s\n' "Mountain" "White Reeds" | ${pkgs.wofi}/bin/wofi --dmenu --prompt "Wallpaper")"
+    fi
+
+    case "$selection" in
+      "Mountain") image="/etc/wallpapers/mountain.jpg" ;;
+      "White Reeds") image="/etc/wallpapers/white_reeds.jpg" ;;
+      *) selection="Mountain"; image="/etc/wallpapers/mountain.jpg" ;;
+    esac
+
+    if [ "$mode" != "current" ]; then
+      ${pkgs.coreutils}/bin/mkdir -p "$(${pkgs.coreutils}/bin/dirname "$config_file")"
+      printf '%s\n' "$selection" > "$config_file"
+    fi
+
+    ${pkgs.procps}/bin/pkill -x swaybg || true
+    exec ${pkgs.swaybg}/bin/swaybg -i "$image" -m fill
+  '';
+
   clipboard = pkgs.writeShellScriptBin "clipboard" ''
     set -eu
     selection="$(${pkgs.cliphist}/bin/cliphist list | ${pkgs.wofi}/bin/wofi --dmenu)"
@@ -82,5 +107,6 @@ in
     dotfiles
     swindle
     workspaceNext
-    workspacePrevious;
+    workspacePrevious
+    wallpaper;
 }

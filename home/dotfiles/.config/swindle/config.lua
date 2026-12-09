@@ -64,7 +64,7 @@ autostart = {
     "pgrep -x dunst || dunst",
     "pgrep -x waybar || waybar",
     "pgrep -x clipboard-watch || clipboard-watch",
-    "pgrep -x swaybg || swaybg -i /etc/wallpapers/mountainwp.jpg -m fill",
+    "pgrep -x swaybg || wallpaper current",
 }
 
 
@@ -73,6 +73,7 @@ keybinds = {
     { mods = {"logo"},          key = "q",     action = "killclient" },
     { mods = {"logo"},          key = "a",     action = "spawn",  args = {"wofi", "--show", "drun", "-i"} },
     { mods = {"logo"},          key = "w",     action = "killclient" },
+    { mods = {"logo", "shift"}, key = "w",     action = "spawn", args = {"wallpaper"} },
     { mods = {"logo"},          key = "v",     action = "spawn",  args = {"clipboard"} },
     { mods = {"logo"},          key = "f",     action = "togglefullscreen" },
     { mods = {"logo"},          key = "g",     action = "togglegaps" },
