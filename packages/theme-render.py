@@ -118,12 +118,51 @@ def validate_app_colors(value: Any, where: str) -> None:
         fail(f"{where} must be an app color in #RRGGBB or #RRGGBBAA format, got {value!r}")
 
 
+def strip_jsonc_comments(text: str) -> str:
+    result: list[str] = []
+    index = 0
+    in_string = False
+    escaped = False
+    while index < len(text):
+        char = text[index]
+        following = text[index + 1] if index + 1 < len(text) else ""
+        if in_string:
+            result.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            result.append(char)
+            index += 1
+            continue
+        if char == "/" and following == "/":
+            index += 2
+            while index < len(text) and text[index] not in "\r\n":
+                index += 1
+            continue
+        if char == "/" and following == "*":
+            index += 2
+            while index + 1 < len(text) and text[index : index + 2] != "*/":
+                index += 1
+            index = min(index + 2, len(text))
+            continue
+        result.append(char)
+        index += 1
+    return "".join(result)
+
+
 def validate_profile(path: Path) -> tuple[str, dict[str, Any]]:
     theme_id = path.stem
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", theme_id):
         fail(f"theme filename must be a lowercase slug: {path.name}")
     try:
-        theme = json.loads(path.read_text(encoding="utf-8"))
+        theme = json.loads(strip_jsonc_comments(path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError) as error:
         fail(f"cannot read {path.name} as JSON: {error}")
     if not isinstance(theme, dict):

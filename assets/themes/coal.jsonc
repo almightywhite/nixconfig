@@ -1,7 +1,7 @@
 {
   "Main": {
     "Primary_background": "#050505",
-    "Secondary_background": "#111111",
+    "Secondary_background": "#050505",
     "Border": "#050505",
     "Hovering_Border": "#050505",
     "Primary_accent": "#f8f8f8",
@@ -116,88 +116,90 @@
     }
   },
   "Zed": {
-    "border.variant": "#2a2a2a28",
-    "border.focused": "#f9f9f928",
-    "border.selected": "#f9f9f928",
-    "border.transparent": "#f9f9f928",
-    "border.disabled": "#acb0be",
-    "elevated_surface.background": "#242424",
-    "drop_target.background": "#c99e475f",
-    "element.background": "#f9f9f908",
-    "element.hover": "#ffffff02",
-    "element.active": "#ffffff04",
-    "element.selected": "#ffffff04",
-    "element.disabled": "#000000",
-    "ghost_element.hover": "#ffffff02",
-    "ghost_element.active": "#ffffff04",
-    "ghost_element.selected": "#ffffff04",
-    "icon": "#4c4f69",
-    "icon.accent": "#b78dc2",
-    "tab.inactive_background": "#3b3f4100",
-    "search.match_background": "#2090961d",
-    "panel.focused_border": "#f9f9f928",
-    "pane.focused_border": "#f9f9f928",
-    "scrollbar.thumb.background": "#ffffff05",
-    "scrollbar.thumb.hover_background": "#ffffff",
-    "scrollbar.thumb.border": "#ffffff00",
-    "scrollbar.track.background": "#2b2b2d00",
-    "scrollbar.track.border": "#ffffff00",
-    "editor.subheader.background": "#2a2a2a",
-    "editor.active_line.background": "#ffffff02",
-    "editor.line_number": "#676975",
-    "editor.active_line_number": "#ffffff",
-    "editor.wrap_guide": "#acb0be",
-    "editor.active_wrap_guide": "#acb0be",
-    "editor.document_highlight.write_background": "#ffffff00",
-    "editor.document_highlight.read_background": "#fdfdfd0d",
-    "ignored": "#666666",
-    "ignored.background": "#666666",
-    "ignored.border": "#666666",
-    "conflict": "#990000",
-    "conflict.background": "#990000",
-    "conflict.border": "#990000",
-    "modified": "#909efc",
-    "modified.background": "#909efc",
-    "modified.border": "#909efc",
-    "version_control.modified": "#909efc",
-    "created": "#53b56c",
-    "created.background": "#53b56c",
-    "created.border": "#53b56c",
-    "renamed": "#909efc",
-    "renamed.background": "#909efc",
-    "renamed.border": "#909efc",
-    "version_control.renamed": "#909efc",
-    "text.muted": "#ffffff9f",
-    "text.placeholder": "#ACB0BE",
-    "text.disabled": "#ffffff4f",
-    "text.accent": "#3694ff",
+    // Zed accepts #RRGGBB and #RRGGBBAA. In 8-digit colors, the final AA is
+    // opacity: 00 is invisible and FF is fully opaque (for example 28 is subtle).
+    "border.variant": "#2a2a2a28", // subtle borders around secondary controls
+    "border.focused": "#f9f9f928", // focused pane border
+    "border.selected": "#f9f9f928", // selected pane border
+    "border.transparent": "#f9f9f928", // border used by transparent elements
+    "border.disabled": "#acb0be", // border for disabled controls
+    "elevated_surface.background": "#242424", // popovers and raised panels
+    "drop_target.background": "#c99e475f", // background while dragging onto a target
+    "element.background": "#f9f9f908", // base background for buttons and controls
+    "element.hover": "#ffffff02", // hovered buttons and controls
+    "element.active": "#ffffff04", // pressed buttons and controls
+    "element.selected": "#ffffff04", // selected buttons and controls
+    "element.disabled": "#000000", // disabled buttons and controls
+    "ghost_element.hover": "#ffffff02", // hovered text-only controls
+    "ghost_element.active": "#ffffff04", // pressed text-only controls
+    "ghost_element.selected": "#ffffff04", // selected text-only controls
+    "icon": "#4c4f69", // standard interface icons
+    "icon.accent": "#b78dc2", // emphasized interface icons
+    "tab.inactive_background": "#3b3f4100", // inactive tab surface
+    "search.match_background": "#2090961d", // matched search text in the editor
+    "panel.focused_border": "#f9f9f928", // border around the focused panel
+    "pane.focused_border": "#f9f9f928", // border around the focused editor pane
+    "scrollbar.thumb.background": "#ffffff05", // scrollbar handle
+    "scrollbar.thumb.hover_background": "#ffffff", // scrollbar handle under the pointer
+    "scrollbar.thumb.border": "#ffffff00", // scrollbar handle outline
+    "scrollbar.track.background": "#2b2b2d00", // scrollbar track
+    "scrollbar.track.border": "#ffffff00", // scrollbar track outline
+    "editor.subheader.background": "#2a2a2a", // editor subheaders
+    "editor.active_line.background": "#ffffff02", // current editor line
+    "editor.line_number": "#676975", // regular line numbers
+    "editor.active_line_number": "#ffffff", // current line number
+    "editor.wrap_guide": "#acb0be", // regular column guide
+    "editor.active_wrap_guide": "#acb0be", // active column guide
+    "editor.document_highlight.write_background": "#ffffff00", // symbol being edited
+    "editor.document_highlight.read_background": "#fdfdfd0d", // other references to that symbol
+    "ignored": "#666666", // ignored files and changes
+    "ignored.background": "#666666", // background for ignored changes
+    "ignored.border": "#666666", // border for ignored changes
+    "conflict": "#990000", // conflicting version-control changes
+    "conflict.background": "#990000", // background for conflicts
+    "conflict.border": "#990000", // border for conflicts
+    "modified": "#909efc", // modified files and changes
+    "modified.background": "#909efc", // background for modified changes
+    "modified.border": "#909efc", // border for modified changes
+    "version_control.modified": "#909efc", // modified version-control status
+    "created": "#53b56c", // newly created files and changes
+    "created.background": "#53b56c", // background for created changes
+    "created.border": "#53b56c", // border for created changes
+    "renamed": "#909efc", // renamed files and changes
+    "renamed.background": "#909efc", // background for renamed changes
+    "renamed.border": "#909efc", // border for renamed changes
+    "version_control.renamed": "#909efc", // renamed version-control status
+    "text.muted": "#ffffff9f", // secondary interface text
+    "text.placeholder": "#ACB0BE", // input placeholder text
+    "text.disabled": "#ffffff4f", // disabled interface text
+    "text.accent": "#3694ff", // linked and highlighted interface text
     "players": [
       {
-        "cursor": "#909696",
-        "selection": "#2c393baf"
+        "cursor": "#909696", // collaborator cursor
+        "selection": "#2c393baf" // collaborator selection
       }
     ],
-    "error": "#ff5555",
-    "error.background": "#a63d3d",
-    "error.border": "#ff5555",
-    "hidden": "#6272a4",
-    "hidden.background": "#3a3f41",
-    "hidden.border": "#6272a4",
-    "hint": "#ffffff20",
-    "hint.background": "#44475a50",
-    "hint.border": "#f9f9f905",
-    "info": "#72939c",
-    "info.background": "#44475a50",
-    "info.border": "#f9f9f905",
-    "predictive": "#787c80",
-    "success": "#53b56c",
-    "success.background": "#53b56c",
-    "success.border": "#53b56c",
-    "unreachable": "#6272a4",
-    "unreachable.background": "#3a3f41",
-    "unreachable.border": "#6272a4",
-    "warning": "#dec184ff",
-    "warning.background": "#9e7328",
-    "warning.border": "#dec184"
+    "error": "#ff5555", // error marks and messages
+    "error.background": "#a63d3d", // error message background
+    "error.border": "#ff5555", // error message border
+    "hidden": "#6272a4", // hidden files and symbols
+    "hidden.background": "#3a3f41", // background for hidden items
+    "hidden.border": "#6272a4", // border for hidden items
+    "hint": "#ffffff20", // hint marks and messages
+    "hint.background": "#44475a50", // hint message background
+    "hint.border": "#f9f9f905", // hint message border
+    "info": "#72939c", // informational marks and messages
+    "info.background": "#44475a50", // information message background
+    "info.border": "#f9f9f905", // information message border
+    "predictive": "#787c80", // predictive completion text
+    "success": "#53b56c", // successful actions and changes
+    "success.background": "#53b56c", // success message background
+    "success.border": "#53b56c", // success message border
+    "unreachable": "#6272a4", // unreachable code and references
+    "unreachable.background": "#3a3f41", // background for unreachable items
+    "unreachable.border": "#6272a4", // border for unreachable items
+    "warning": "#dec184ff", // warning marks and messages
+    "warning.background": "#9e7328", // warning message background
+    "warning.border": "#dec184" // warning message border
   }
 }

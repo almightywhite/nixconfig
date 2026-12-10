@@ -1,7 +1,10 @@
 window {
     margin: 0px;
     border: 1px solid #050505;
+    border-radius: 0px;
     background-color: #050505;
+    background-image: none;
+    box-shadow: none;
     font-family: "IosevkaTermSlab Nerd Font", monospace;
     font-size: 14px;
     font-weight: 500;
@@ -10,13 +13,20 @@ window {
 #input {
     margin: 5px;
     border: 1px solid #050505;
+    border-radius: 0px;
     color: #FFFFFF;
     background-color: #050505;
+    background-image: none;
     font-family: inherit;
+    outline: none;
+    box-shadow: none;
 }
 
 #input:focus {
+    border: 1px solid #050505;
     border-color: #050505;
+    border-radius: 0px;
+    background-image: none;
     outline: none;
     box-shadow: none;
 }
