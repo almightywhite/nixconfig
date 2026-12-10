@@ -291,13 +291,9 @@ def render_wofi(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
     ):
         text = text.replace(old, new)
     # Wofi is a layer-shell surface, so mirror Swindle's two focused border
-    # bands: 3px outside in Border, then a 2px inset Hovering_Border highlight.
+    # bands with nested CSS borders rather than a single solid stroke.
     text = text.replace("border: 1px solid @bg;", "border: 3px solid @border;", 1)
-    text = text.replace(
-        "box-shadow: none;",
-        "box-shadow: inset 0 0 0 2px @hover_border;",
-        1,
-    )
+    text = text.replace("border: 2px solid @bg;", "border: 2px solid @hover_border;")
     text = text.replace("border: 1px solid @bg;", "border: 1px solid @border;")
     text = text.replace("border-color: @bg;", "border-color: @hover_border;")
     text = text.replace("color: @bg;", "color: @black;")

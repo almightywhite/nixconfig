@@ -38,8 +38,8 @@ window {
 }
 
 #outer-box {
-    margin: 5px;
-    border: none;
+    margin: 0px;
+    border: 2px solid #050505;
     background-color: #050505;
 }
 
