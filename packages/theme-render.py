@@ -290,6 +290,9 @@ def render_wofi(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
         ("#ffffff", "@selection"),
     ):
         text = text.replace(old, new)
+    # Wofi is a layer-shell surface, so it does not receive Swindle's normal
+    # client border. Mirror its 2px inner + 3px outer focused outline here.
+    text = text.replace("border: 1px solid @bg;", "border: 5px solid @hover_border;", 1)
     text = text.replace("border: 1px solid @bg;", "border: 1px solid @border;")
     text = text.replace("border-color: @bg;", "border-color: @hover_border;")
     text = text.replace("color: @bg;", "color: @black;")
