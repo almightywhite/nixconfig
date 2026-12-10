@@ -3,12 +3,9 @@
 local function apply()
     local o = vim.opt
     o.clipboard = "unnamedplus"
-    o.termguicolors = false
-    vim.cmd("colorscheme default")
-    vim.cmd("highlight clear")
-    if vim.fn.exists("syntax_on") == 1 then
-        vim.cmd("syntax reset")
-    end
+    o.termguicolors = true
+    vim.cmd("syntax enable")
+    vim.cmd("colorscheme nixconfig")
 
     o.fillchars = { eob = " " }
     o.number = true

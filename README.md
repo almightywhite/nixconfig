@@ -48,3 +48,20 @@ intentionally changing dependency versions.
 Drop `.jpg`, `.jpeg`, or `.png` images into `assets/wallpapers`; the wallpaper
 picker reads that folder directly. Press **Super+Shift+W** in Swindle to choose
 one. New files appear on the next picker open without a rebuild.
+
+## Desktop themes
+
+Theme profiles live in `assets/themes` as JSON documents (the `.jsonc`
+extension is kept for compatibility). Each profile must define the `Main`,
+`Terminal`, `syntax`, and `Zed` sections used by `coal.jsonc`. Zed's app-specific
+colors live in its `Zed` section; `Main.Editor_background` controls the editor
+surface separately while keeping its existing Mini Dark appearance. The Nix
+build generates the matching Swindle, Wofi, Waybar, Dunst, Foot, Zed, Qt, GTK,
+Fastfetch, Cava, and Neovim configs from those values. Btop uses its TTY palette
+inside Foot, so it inherits Foot's generated ANSI colors. Add or edit a profile,
+then rebuild the system to package it.
+
+Press **Super+Shift+T** to open the Wofi theme picker. The selected profile is
+saved in user state and restored before Swindle starts. Swindle, Waybar, Dunst,
+Cava, and Zed reload their available settings; existing Foot, GTK, Qt, and
+Neovim windows keep their current colors until reopened.

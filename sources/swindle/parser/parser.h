@@ -27,6 +27,7 @@ typedef struct {
 	float        outer_focus_color[4];
 	float        inner_urgent_color[4];
 	float        outer_urgent_color[4];
+	float        preselect_color[4];
 	float        root_color[4];
 	float        fullscreen_bg[4];
 	float        active_opacity; 

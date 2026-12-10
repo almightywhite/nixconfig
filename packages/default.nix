@@ -3,6 +3,23 @@
 let
   swindle = pkgs.callPackage ./swindle.nix { };
 
+  themeProfiles = pkgs.runCommand "desktop-theme-profiles" {
+    nativeBuildInputs = [ pkgs.python3 ];
+  } ''
+    mkdir -p "$out/_support"
+    ${pkgs.python3}/bin/python ${./theme-render.py} \
+      --themes ${../assets/themes} \
+      --dotfiles ${../home/dotfiles} \
+      --out "$out"
+    cp ${../home/files/.config/zed/settings.json} "$out/_support/zed-settings.json"
+  '';
+
+  themeSwitcher = pkgs.writeShellScriptBin "theme-switcher" ''
+    export PATH="${pkgs.lib.makeBinPath [ pkgs.wofi pkgs.dunst pkgs.libnotify pkgs.procps ]}:$PATH"
+    exec ${pkgs.python3}/bin/python ${./theme-switcher.py} \
+      --profiles ${themeProfiles} "$@"
+  '';
+
   dotfiles = pkgs.stdenvNoCC.mkDerivation {
     pname = "desktop-dotfiles";
     version = "1";
@@ -13,6 +30,8 @@ let
       mkdir -p "$out/.config" "$out/bin"
       cp -R .config/. "$out/.config/"
       cp -R .local/bin/. "$out/bin/"
+      cp -R ${themeProfiles}/coal/.config/. "$out/.config/"
+      sed -i 's|@HOME@|/home/alex|g' "$out/.config/qt6ct/qt6ct.conf"
     '';
   };
 
@@ -122,6 +141,7 @@ in
     clipboardWatch
     dotfiles
     swindle
+    themeSwitcher
     workspaceNext
     workspacePrevious
     wallpaper;

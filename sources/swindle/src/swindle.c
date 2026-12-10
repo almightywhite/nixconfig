@@ -3029,6 +3029,14 @@ on_config_reload(const Config *newcfg, void *ud)
 	Monitor *m;
 	(void)ud;
 	cfg = *newcfg;
+	if (root_bg)
+		wlr_scene_rect_set_color(root_bg, cfg.appearance.root_color);
+	if (preselect_indicator)
+		wlr_scene_rect_set_color(preselect_indicator, cfg.appearance.preselect_color);
+	wl_list_for_each(m, &mons, link) {
+		if (m->fullscreen_bg)
+			wlr_scene_rect_set_color(m->fullscreen_bg, cfg.appearance.fullscreen_bg);
+	}
 	reapply_client_borders();
 	wl_list_for_each(m, &mons, link)
 		arrange(m);
@@ -3101,8 +3109,8 @@ setup(void)
 	wlr_scene_node_place_below(&drag_icon->node, &layers[LyrBlock]->node);
 
 	{
-		static const float preselect_color[4] = {1.0f, 1.0f, 1.0f, 0.25f};
-		preselect_indicator = wlr_scene_rect_create(layers[LyrOverlay], 0, 0, preselect_color);
+		preselect_indicator = wlr_scene_rect_create(
+				layers[LyrOverlay], 0, 0, cfg.appearance.preselect_color);
 		wlr_scene_node_set_enabled(&preselect_indicator->node, false);
 	}
 

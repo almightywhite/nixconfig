@@ -3,13 +3,18 @@
 let
   local = import ../packages { inherit pkgs; };
 
+  swindleSessionStart = pkgs.writeShellScriptBin "swindle-session" ''
+    ${local.themeSwitcher}/bin/theme-switcher --restore
+    exec ${local.swindle}/bin/swindle
+  '';
+
   swindleSession = (pkgs.writeTextDir "share/wayland-sessions/swindle.desktop" ''
     [Desktop Entry]
     Version=1.0
     Name=Swindle
     Comment=The Swindle Wayland desktop
-    Exec=${local.swindle}/bin/swindle
-    TryExec=${local.swindle}/bin/swindle
+    Exec=${swindleSessionStart}/bin/swindle-session
+    TryExec=${swindleSessionStart}/bin/swindle-session
     Type=Application
     DesktopNames=Swindle
   '').overrideAttrs (_: {

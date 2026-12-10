@@ -60,23 +60,17 @@ in
   };
 
   # The application-specific files stay in their native formats, but every
-  # one is declared and linked by this Nix module.
+  # static file is declared and linked by this Nix module. Theme-generated
+  # configs are materialized by theme-switcher so they remain writable.
   home.file = {
     ".config/btop/btop.conf" = managed ./dotfiles/.config/btop/btop.conf;
 
-    ".config/cava/config" = managed ./dotfiles/.config/cava/config;
     ".config/cava/shaders/bar_spectrum.frag" = managed ./dotfiles/.config/cava/shaders/bar_spectrum.frag;
     ".config/cava/shaders/eye_of_phi.frag" = managed ./dotfiles/.config/cava/shaders/eye_of_phi.frag;
     ".config/cava/shaders/northern_lights.frag" = managed ./dotfiles/.config/cava/shaders/northern_lights.frag;
     ".config/cava/shaders/pass_through.vert" = managed ./dotfiles/.config/cava/shaders/pass_through.vert;
     ".config/cava/shaders/spectrogram.frag" = managed ./dotfiles/.config/cava/shaders/spectrogram.frag;
     ".config/cava/shaders/winamp_line_style_spectrum.frag" = managed ./dotfiles/.config/cava/shaders/winamp_line_style_spectrum.frag;
-    ".config/cava/themes/solarized_dark" = managed ./dotfiles/.config/cava/themes/solarized_dark;
-    ".config/cava/themes/tricolor" = managed ./dotfiles/.config/cava/themes/tricolor;
-
-    ".config/dunst/dunstrc" = managed ./dotfiles/.config/dunst/dunstrc;
-    ".config/fastfetch/config.jsonc" = managed ./dotfiles/.config/fastfetch/config.jsonc;
-    ".config/foot/foot.ini" = managed ./dotfiles/.config/foot/foot.ini;
     ".config/mimeapps.list" = managed ./dotfiles/.config/mimeapps.list;
 
     ".config/nvim/init.lua" = managed ./dotfiles/.config/nvim/init.lua;
@@ -86,13 +80,8 @@ in
     ".config/nvim/lua/svim/init.lua" = managed ./dotfiles/.config/nvim/lua/svim/init.lua;
     ".config/nvim/lua/svim/plugins.lua" = managed ./dotfiles/.config/nvim/lua/svim/plugins.lua;
 
-    ".config/qt6ct/qt6ct.conf" = managed ./dotfiles/.config/qt6ct/qt6ct.conf;
-    ".config/qt6ct/colors/swindle.conf" = managed ./dotfiles/.config/qt6ct/colors/swindle.conf;
-    ".config/swindle/config.lua" = managed ./dotfiles/.config/swindle/config.lua;
     ".config/waybar/config.jsonc" = managed ./dotfiles/.config/waybar/config.jsonc;
     ".config/waybar/config" = managed ./dotfiles/.config/waybar/config.jsonc;
-    ".config/waybar/style.css" = managed ./dotfiles/.config/waybar/style.css;
-    ".config/wofi/style.css" = managed ./dotfiles/.config/wofi/style.css;
 
     ".local/bin/brightness" = managed ./dotfiles/.local/bin/brightness;
     ".local/bin/confetch" = managed ./dotfiles/.local/bin/confetch;
@@ -106,9 +95,6 @@ in
     # directory. Browser profiles, caches, databases, and credentials are
     # intentionally not managed here.
     ".config/Code/User/settings.json" = managed ./files/.config/Code/User/settings.json;
-    ".config/zed/settings.json" = managed ./files/.config/zed/settings.json;
-    ".config/zed/themes/darcula-dark.json" = managed ./files/.config/zed/themes/darcula-dark.json;
-    ".config/zed/themes/mini-dark.json" = managed ./files/.config/zed/themes/mini-dark.json;
     ".local/share/zed/extensions/installed/material-icon-theme" = managed ./files/.local/share/zed/extensions/installed/material-icon-theme;
     ".config/gh/config.yml" = managed ./files/.config/gh/config.yml;
     ".config/gtk-3.0/bookmarks" = portableText ./files/.config/gtk-3.0/bookmarks;

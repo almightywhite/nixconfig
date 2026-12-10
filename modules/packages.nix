@@ -16,6 +16,7 @@ in
     local.clipboard
     local.clipboardWatch
     local.bluetoothWaybar
+    local.themeSwitcher
 
     thunar
     imv

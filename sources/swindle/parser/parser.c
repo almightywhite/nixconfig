@@ -179,7 +179,9 @@ parse_appearance(lua_State *L, CfgAppearance *a)
 		parse_color_hex(0xe8e8e8ff, a->outer_focus_color);
 		parse_color_hex(0xff0000ff, a->inner_urgent_color);
 		parse_color_hex(0xff0000ff, a->outer_urgent_color);
-		a->fullscreen_bg[3] = 1.0f;
+		parse_color_hex(0xffffffff, a->preselect_color);
+		a->preselect_color[3] = 0.25f;
+		parse_color_hex(0x000000ff, a->fullscreen_bg);
 		a->active_opacity   = 1.0f;
 		a->inactive_opacity = 1.0f;
 		a->window_animations = true;
@@ -200,6 +202,7 @@ parse_appearance(lua_State *L, CfgAppearance *a)
 	lua_get_color(L, "outer_focus_color",   a->outer_focus_color,   0.91f,0.91f,0.91f,1.f);
 	lua_get_color(L, "inner_urgent_color",  a->inner_urgent_color,  1.f,0.f,0.f,1.f);
 	lua_get_color(L, "outer_urgent_color",  a->outer_urgent_color,  1.f,0.f,0.f,1.f);
+	lua_get_color(L, "preselect_color",     a->preselect_color,     1.f,1.f,1.f,0.25f);
 
 	a->active_opacity   = lua_get_opacity(L, "active_opacity",   1.0f);
 	a->inactive_opacity = lua_get_opacity(L, "inactive_opacity", 1.0f);

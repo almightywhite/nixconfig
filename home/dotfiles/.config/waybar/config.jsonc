@@ -5,6 +5,7 @@
   "width": 1050,
   "spacing": 0,
   "margin": "1",
+  "reload_style_on_change": true,
 
   "modules-left": ["ext/workspaces"],
   "modules-center": ["clock"],
