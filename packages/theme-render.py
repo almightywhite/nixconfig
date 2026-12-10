@@ -283,7 +283,6 @@ def render_wofi(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
             "selection": terminal["Bright_white"],
         }.items()
     )
-    text = definitions + "\n\n" + text
     for old, new in (
         ("#050505", "@bg"),
         ("#FFFFFF", "@selection"),
@@ -297,6 +296,9 @@ def render_wofi(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
     text = text.replace("border: 1px solid @bg;", "border: 1px solid @border;")
     text = text.replace("border-color: @bg;", "border-color: @hover_border;")
     text = text.replace("color: @bg;", "color: @black;")
+    # Add color definitions last so the source-color substitutions above do
+    # not rewrite the actual palette values into recursive @define-color refs.
+    text = definitions + "\n\n" + text
     write_text(root, ".config/wofi/style.css", text)
 
 
