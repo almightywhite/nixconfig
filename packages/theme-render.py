@@ -662,6 +662,11 @@ entry, textview, treeview, list {{ color: @theme_text_color; background-color: @
     background-color: {c['surface']};
 }}
 *:selected {{ color: @theme_selected_fg_color; background-color: @theme_selected_bg_color; }}
+.thunar .standard-view .view:selected,
+window.thunar .standard-view .view:selected {{
+    color: @theme_selected_fg_color;
+    background-color: @theme_selected_bg_color;
+}}
 """
     gtk4 = f"""@define-color window_bg_color {c['bg']};
 @define-color window_fg_color {c['fg']};
