@@ -312,7 +312,7 @@ def render_foot(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
         f"foreground={terminal['Primary_text'][1:]}",
         f"selection-background={terminal['Text_selection'][1:]}",
         f"selection-foreground={terminal['Black'][1:]}",
-        f"cursor={main['Primary_accent'][1:]} {terminal['Black'][1:]}",
+        f"cursor={terminal['Black'][1:]} {terminal['Bright_white'][1:]}",
     ]
     for index, value in enumerate(ansi):
         name = f"regular{index}" if index < 8 else f"bright{index - 8}"
