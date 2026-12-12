@@ -262,9 +262,7 @@ def render_waybar(theme: dict[str, Any], dotfiles: Path, root: Path) -> None:
 #temperature.warning { color: @yellow; }
 #battery.critical,
 #temperature.critical,
-#network.disconnected,
-#custom-bluetooth.off { color: @red; }
-#custom-bluetooth.on { color: @green; }
+#network.disconnected { color: @red; }
 """
     write_text(root, ".config/waybar/style.css", text)
 

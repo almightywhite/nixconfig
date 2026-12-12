@@ -79,8 +79,11 @@ window#waybar {
     color: @fg;
 }
 
+#custom-bluetooth,
+#custom-bluetooth.on,
 #custom-bluetooth.off {
-    opacity: 0.45;
+    color: #ffffff;
+    opacity: 1;
 }
 
 #temperature.critical {
