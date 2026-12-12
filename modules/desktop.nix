@@ -5,7 +5,24 @@ let
 
   swindleSessionStart = pkgs.writeShellScriptBin "swindle-session" ''
     ${local.themeSwitcher}/bin/theme-switcher --restore
-    exec ${local.swindle}/bin/swindle
+
+    ${local.swindle}/bin/swindle &
+    swindle_pid=$!
+    cleanup() {
+      if [ -n "$swindle_pid" ]; then
+        kill "$swindle_pid" 2>/dev/null || true
+        wait "$swindle_pid" 2>/dev/null || true
+      fi
+      systemctl --user stop swindle-session.target 2>/dev/null || true
+    }
+    trap cleanup EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    wait "$swindle_pid"
+    status=$?
+    swindle_pid=
+    exit "$status"
   '';
 
   swindleSession = (pkgs.writeTextDir "share/wayland-sessions/swindle.desktop" ''
@@ -22,6 +39,19 @@ let
   });
 in
 {
+  programs.dconf.enable = true;
+
+  # Let the session launcher start this target after Swindle has set its
+  # Wayland environment. It pulls in systemd's protected graphical-session
+  # target as a dependency, and stops with it when the session ends.
+  systemd.user.targets.swindle-session = {
+    description = "Swindle compositor session";
+    documentation = [ "man:systemd.special(7)" ];
+    bindsTo = [ "graphical-session.target" ];
+    wants = [ "graphical-session-pre.target" ];
+    after = [ "graphical-session-pre.target" ];
+  };
+
   services.displayManager.gdm.enable = true;
   services.displayManager.sessionPackages = [ swindleSession ];
   services.displayManager.defaultSession = "swindle";

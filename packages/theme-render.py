@@ -658,6 +658,11 @@ headerbar, toolbar, notebook > header {{ color: @theme_fg_color; background-colo
 button {{ color: @theme_fg_color; background-color: @theme_base_color; border-color: @borders; }}
 button:hover, entry:focus {{ border-color: {c['hover_border']}; }}
 entry, textview, treeview, list {{ color: @theme_text_color; background-color: @theme_base_color; }}
+.thunar .standard-view, window.thunar .standard-view,
+.thunar .standard-view .view, window.thunar .standard-view .view {{
+    color: @theme_text_color;
+    background-color: {c['surface']};
+}}
 *:selected {{ color: @theme_selected_fg_color; background-color: @theme_selected_bg_color; }}
 """
     gtk4 = f"""@define-color window_bg_color {c['bg']};

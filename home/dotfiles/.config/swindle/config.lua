@@ -59,7 +59,8 @@ monitors = {
 
 -- autostart: it starts stuff in sequence
 autostart = {
-    "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP",
+    "dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_SESSION_TYPE XDG_CURRENT_DESKTOP",
+    "systemctl --user start swindle-session.target",
     "systemctl --user start polkit-gnome-authentication-agent-1.service",
     "pgrep -x dunst || dunst",
     "pgrep -x waybar || waybar",

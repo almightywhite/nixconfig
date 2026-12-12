@@ -33,6 +33,13 @@ in
 
   home.sessionPath = [ "${config.home.homeDirectory}/.local/bin" ];
 
+  # Advertise a dark system preference to GTK and libadwaita apps that follow
+  # the desktop color-scheme setting.
+  gtk = {
+    enable = true;
+    colorScheme = "dark";
+  };
+
   home.packages = with pkgs; [
     local.btop
     cava
