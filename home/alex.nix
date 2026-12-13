@@ -25,6 +25,16 @@ let
       [ config.home.homeDirectory ]
       (builtins.readFile source);
   };
+
+  cleanupStaleGvfsHomeMount = pkgs.writeShellScript "cleanup-stale-gvfs-home-mount" ''
+    legacy_mount="${config.home.homeDirectory}/.gvfs"
+    filesystem_type="$(${pkgs.util-linux}/bin/findmnt --noheadings --raw --mountpoint "$legacy_mount" --output FSTYPE 2>/dev/null || true)"
+
+    if [ "$filesystem_type" = "fuse.gvfsd-fuse" ] \
+      && ! ${pkgs.coreutils}/bin/ls -A -- "$legacy_mount" >/dev/null 2>&1; then
+      ${pkgs.fuse3}/bin/fusermount3 -uz "$legacy_mount"
+    fi
+  '';
 in
 {
   home.username = "alex";
@@ -64,6 +74,23 @@ in
       Restart = "on-failure";
       RestartSec = 1;
     };
+  };
+
+  # GVFS normally exposes its FUSE mount under /run/user/$UID/gvfs. If a
+  # previous session leaves behind a disconnected legacy ~/.gvfs mount,
+  # Thunar reports a Transport endpoint error while scanning the home folder.
+  # Detach only that stale GVFS mount before the graphical session is ready.
+  systemd.user.services.cleanup-stale-gvfs-home-mount = {
+    Unit = {
+      Description = "Clean up a stale legacy GVFS mount";
+      After = [ "gvfs-daemon.service" ];
+      Before = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = cleanupStaleGvfsHomeMount;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 
   # The application-specific files stay in their native formats, but every
