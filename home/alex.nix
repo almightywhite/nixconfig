@@ -32,7 +32,8 @@ let
 
     if [ "$filesystem_type" = "fuse.gvfsd-fuse" ] \
       && ! ${pkgs.coreutils}/bin/ls -A -- "$legacy_mount" >/dev/null 2>&1; then
-      ${pkgs.fuse3}/bin/fusermount3 -uz "$legacy_mount"
+      # The Nix store binary lacks the setuid permissions needed to unmount FUSE.
+      /run/wrappers/bin/fusermount3 -uz "$legacy_mount"
     fi
   '';
 in
