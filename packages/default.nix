@@ -2,6 +2,7 @@
 
 let
   swindle = pkgs.callPackage ./swindle.nix { };
+  cinnabar = pkgs.callPackage ./cinnabar.nix { };
 
   themeProfiles = pkgs.runCommand "desktop-theme-profiles" {
     nativeBuildInputs = [ pkgs.python3 ];
@@ -137,6 +138,7 @@ in
   inherit
     btop
     bluetoothWaybar
+    cinnabar
     clipboard
     clipboardWatch
     dotfiles

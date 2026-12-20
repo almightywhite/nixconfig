@@ -9,6 +9,7 @@ in
     go_1_26
 
     local.swindle
+    local.cinnabar
     local.dotfiles
     local.wallpaper
     local.workspaceNext
