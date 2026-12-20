@@ -3,16 +3,6 @@
 let
   local = import ../packages { inherit pkgs; };
 
-  # The pinned nixpkgs VS Code package expects a bundled ripgrep binary that
-  # is absent from the current upstream VS Code archive. Seed the path so the
-  # package's existing patch phase can replace it with Nix's ripgrep.
-  vscode = pkgs.vscode.overrideAttrs (old: {
-    prePatch = (old.prePatch or "") + ''
-      mkdir -p resources/app/node_modules/@vscode/ripgrep/bin
-      touch resources/app/node_modules/@vscode/ripgrep/bin/rg
-    '';
-  });
-
   managed = source: {
     inherit source;
     force = true;
@@ -116,7 +106,6 @@ in
     ".config/nvim/lua/svim/plugins.lua" = managed ./dotfiles/.config/nvim/lua/svim/plugins.lua;
 
     ".config/waybar/config.jsonc" = managed ./dotfiles/.config/waybar/config.jsonc;
-    ".config/waybar/config" = managed ./dotfiles/.config/waybar/config.jsonc;
 
     ".local/bin/brightness" = managed ./dotfiles/.local/bin/brightness;
     ".local/bin/confetch" = managed ./dotfiles/.local/bin/confetch;
@@ -129,7 +118,6 @@ in
     # Stable user-level settings discovered outside the original dotfiles
     # directory. Browser profiles, caches, databases, and credentials are
     # intentionally not managed here.
-    ".config/Code/User/settings.json" = managed ./files/.config/Code/User/settings.json;
     ".local/share/zed/extensions/installed/material-icon-theme" = managed ./files/.local/share/zed/extensions/installed/material-icon-theme;
     ".config/gh/config.yml" = managed ./files/.config/gh/config.yml;
     ".config/gtk-3.0/bookmarks" = portableText ./files/.config/gtk-3.0/bookmarks;
