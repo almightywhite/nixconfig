@@ -53,6 +53,8 @@ in
     ventoy-full
     zed-editor
     varia
+    local.revolutionX11Session
+    local.revolutionX11SessionDesktop
   ];
 
   # Swindle is a minimal Wayland session, so start a polkit agent explicitly
@@ -84,6 +86,21 @@ in
     Install.WantedBy = [ "graphical-session.target" ];
   };
 
+  systemd.user.services.revolution-x11-session = {
+    Unit = {
+      Description = "Revolution Macro Xephyr X11 window";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "${local.revolutionX11SessionServer}/bin/revolution-x11-session-server";
+      KillMode = "control-group";
+      Restart = "no";
+      TimeoutStopSec = 20;
+    };
+  };
+
   # The application-specific files stay in their native formats, but every
   # static file is declared and linked by this Nix module. Theme-generated
   # configs are materialized by theme-switcher so they remain writable.
@@ -111,6 +128,7 @@ in
     ".local/bin/confetch" = managed ./dotfiles/.local/bin/confetch;
     ".local/bin/panes" = managed ./dotfiles/.local/bin/panes;
     ".local/bin/pick" = managed ./dotfiles/.local/bin/pick;
+    ".local/bin/revolution-x11-session" = managed "${local.revolutionX11Session}/bin/revolution-x11-session";
     ".local/bin/scrot" = managed ./dotfiles/.local/bin/scrot;
     ".local/bin/termipedia" = managed ./dotfiles/.local/bin/termipedia;
     ".local/bin/volume" = managed ./dotfiles/.local/bin/volume;
@@ -128,6 +146,7 @@ in
     ".config/filetypesrc" = managed ./files/.config/filetypesrc;
     ".config/pavucontrol.ini" = managed ./files/.config/pavucontrol.ini;
     ".local/share/applications/pinta.desktop" = managed ./files/.local/share/applications/pinta.desktop;
+    ".local/share/applications/revolution-x11-session.desktop" = managed "${local.revolutionX11SessionDesktop}/share/applications/revolution-x11-session.desktop";
 
     # Keep the GitHub CLI credential helper portable. The old generated file
     # embedded an absolute store path from this machine.
