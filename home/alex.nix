@@ -146,7 +146,6 @@ in
     ".config/filetypesrc" = managed ./files/.config/filetypesrc;
     ".config/pavucontrol.ini" = managed ./files/.config/pavucontrol.ini;
     ".local/share/applications/pinta.desktop" = managed ./files/.local/share/applications/pinta.desktop;
-    ".local/share/applications/revolution-x11-session.desktop" = managed "${local.revolutionX11SessionDesktop}/share/applications/revolution-x11-session.desktop";
 
     # Keep the GitHub CLI credential helper portable. The old generated file
     # embedded an absolute store path from this machine.
