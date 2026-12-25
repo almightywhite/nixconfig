@@ -10,23 +10,23 @@
   },
   "Terminal": {
     "Primary_text": "#020202",
-    "Text_selection": "#E9E500",
+    "Text_selection": "#020202",
     "Red": "#E80000",
     "Green": "#02A435",
     "Yellow": "#E9E500",
     "Blue": "#02D5E8",
     "Magenta": "#E203B4",
     "Cyan": "#02D5E8",
-    "White": "#FFFFFF",
-    "Black": "#020202",
+    "White": "#020202",
+    "Black": "#FFFFFF",
     "Bright_red": "#E80000",
     "Bright_green": "#02A435",
     "Bright_yellow": "#E9E500",
     "Bright_blue": "#02D5E8",
     "Bright_magenta": "#E203B4",
     "Bright_cyan": "#02D5E8",
-    "Bright_white": "#FFFFFF",
-    "Bright_black": "#020202"
+    "Bright_white": "#020202",
+    "Bright_black": "#FFFFFF"
   },
   "syntax": {
     "attribute": {

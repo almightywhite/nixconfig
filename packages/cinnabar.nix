@@ -2,10 +2,10 @@
 
 let
   pname = "cinnabar";
-  version = "0.3.6";
+  version = "0.4.1";
   src = fetchurl {
     url = "https://github.com/cinnabar-mc/cinnabar/releases/download/v${version}/Cinnabar-x86_64.AppImage";
-    hash = "sha256-w/5y0JVn5t5TTmDX/PPjeasJ6Pc8O39ARssP6w2/I5g=";
+    hash = "sha256-LN9XmQPMHkkYRD4yU1wtcdhGFo6XriEW7m1XjeTfU5U=";
   };
   appimageContents = appimageTools.extract { inherit pname version src; };
 in
