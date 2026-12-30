@@ -49,6 +49,7 @@ in
     git
     gh
     codex
+    prismlauncher
     spotify
     ventoy-full
     zed-editor

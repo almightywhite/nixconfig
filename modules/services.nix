@@ -5,6 +5,7 @@
   services.printing.enable = true;
 
   programs.steam.enable = true;
+  programs.localsend.enable = true;
 
   services.flatpak.enable = true;
   virtualisation.docker.enable = true;
