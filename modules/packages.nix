@@ -44,6 +44,7 @@ in
     fzf
     less
     unzip
+    zip
     unrar
     chromium
   ];
